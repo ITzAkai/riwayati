@@ -6,8 +6,8 @@ final class TtsPlaybackCoordinator: NSObject, AVSpeechSynthesizerDelegate {
   static let shared = TtsPlaybackCoordinator()
 
   private let synthesizer = AVSpeechSynthesizer()
-  private let google = GoogleTtsPlayer()
-  private var googleFailed = false
+  private let remote = RemoteTtsPlayer()
+  private var remoteFailed = false
   private let stateListeners = TtsListenerRegistry<TtsPlaybackState>()
   private let progressListeners = TtsListenerRegistry<TtsProgress>()
   private let errorListeners = TtsListenerRegistry<String>()
@@ -58,7 +58,7 @@ final class TtsPlaybackCoordinator: NSObject, AVSpeechSynthesizerDelegate {
     interruptSpeech()
     paragraphs = readableParagraphs
     isArabicQueue = Self.isMostlyArabic(readableParagraphs.map { $0.text }.joined())
-    googleFailed = false
+    remoteFailed = false
     currentIndex = min(max(initialIndex, 0), readableParagraphs.count - 1)
     metadata = nextMetadata
     settings = nextSettings
@@ -74,9 +74,9 @@ final class TtsPlaybackCoordinator: NSObject, AVSpeechSynthesizerDelegate {
       fail("Load a paragraph queue before starting TTS.")
       return
     }
-    if synthesizer.isPaused || google.isPaused {
-      if google.isPaused {
-        google.resume()
+    if synthesizer.isPaused || remote.isPaused {
+      if remote.isPaused {
+        remote.resume()
       } else {
         synthesizer.continueSpeaking()
       }
@@ -91,8 +91,8 @@ final class TtsPlaybackCoordinator: NSObject, AVSpeechSynthesizerDelegate {
   func pause() {
     precondition(Thread.isMainThread)
     guard state == .playing else { return }
-    if google.isActive {
-      google.pause()
+    if remote.isActive {
+      remote.pause()
     } else {
       synthesizer.pauseSpeaking(at: .immediate)
     }
@@ -154,7 +154,7 @@ final class TtsPlaybackCoordinator: NSObject, AVSpeechSynthesizerDelegate {
     precondition(Thread.isMainThread)
     let shouldResume = state == .playing
     settings = nextSettings
-    googleFailed = false
+    remoteFailed = false
     if shouldResume {
       speakCurrent()
     }
@@ -265,13 +265,13 @@ final class TtsPlaybackCoordinator: NSObject, AVSpeechSynthesizerDelegate {
       return
     }
 
-    // Set first: Google can report a failure before speak() returns
+    // Set first: a remote voice can report a failure before speak() returns
     state = .playing
-    if let voice = googleVoice() {
-      // iOS has no speech engines, so the engine name carries the API key
-      google.speak(
+    if let voice = remoteVoice() {
+      // iOS has no speech engines, so the engine name carries the API key or address
+      remote.speak(
         text: paragraphs[currentIndex].text,
-        next: currentIndex + 1 < paragraphs.count ? paragraphs[currentIndex + 1].text : nil,
+        upcoming: paragraphs.dropFirst(currentIndex + 1).prefix(3).map { $0.text },
         voice: voice,
         key: settings.engineName ?? "",
         rate: Float(settings.rate),
@@ -279,8 +279,9 @@ final class TtsPlaybackCoordinator: NSObject, AVSpeechSynthesizerDelegate {
         onError: { [weak self] message in
           // The rest of the chapter is read by the iPhone's own voice
           guard let self else { return }
-          self.googleFailed = true
-          self.errorListeners.emit("Google voice: " + message)
+          self.remoteFailed = true
+          let name = voice.hasPrefix(RemoteTtsPlayer.silmaPrefix) ? "SILMA" : "Google"
+          self.errorListeners.emit(name + " voice: " + message)
           if self.state == .playing {
             self.speakCurrent()
           }
@@ -308,19 +309,23 @@ final class TtsPlaybackCoordinator: NSObject, AVSpeechSynthesizerDelegate {
     synthesizer.speak(utterance)
   }
 
-  /// The Google voice to read this chapter with, if one is chosen and usable
-  private func googleVoice() -> String? {
+  /// The remote voice to read this chapter with, if one is chosen and usable
+  private func remoteVoice() -> String? {
     guard
-      isArabicQueue, !googleFailed,
+      isArabicQueue, !remoteFailed,
       let identifier = settings.voiceIdentifier,
-      identifier.hasPrefix(GoogleTtsPlayer.voicePrefix)
+      RemoteTtsPlayer.handles(identifier)
     else { return nil }
     if (settings.engineName ?? "").isEmpty {
-      googleFailed = true
-      errorListeners.emit("Add your Google API key to use this voice.")
+      remoteFailed = true
+      errorListeners.emit(
+        identifier.hasPrefix(RemoteTtsPlayer.silmaPrefix)
+          ? "Add your computer's address to use this voice."
+          : "Add your Google API key to use this voice."
+      )
       return nil
     }
-    return String(identifier.dropFirst(GoogleTtsPlayer.voicePrefix.count))
+    return identifier
   }
 
   /// Without a voice iOS reads in the device's language, so an Arabic chapter
@@ -368,7 +373,7 @@ final class TtsPlaybackCoordinator: NSObject, AVSpeechSynthesizerDelegate {
 
   private func interruptSpeech() {
     activeUtterance = nil
-    google.stop()
+    remote.stop()
     if synthesizer.isSpeaking || synthesizer.isPaused {
       synthesizer.stopSpeaking(at: .immediate)
     }

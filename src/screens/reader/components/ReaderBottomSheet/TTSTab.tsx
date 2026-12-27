@@ -10,10 +10,7 @@ import {
   type ScrollViewInstance,
 } from 'react-native';
 import { useMMKVString } from 'react-native-mmkv';
-import {
-  GOOGLE_TTS_KEY,
-  isGoogleVoice,
-} from '@screens/reader/utils/ttsSettings';
+import { REMOTE_VOICES, remoteVoice } from '@screens/reader/utils/ttsSettings';
 import { Dialog, List, Slider, SwitchItem } from '@components';
 import { getLocales } from 'expo-localization';
 import { Tts, TtsEngine, TtsVoice } from '@modules/nitro-tts';
@@ -304,11 +301,13 @@ const EnginePickerModal: React.FC<EnginePickerModalProps> = ({
   );
 };
 
-const GoogleKeyDialog = ({
+const RemoteVoiceDialog = ({
+  voice,
   value,
   onDismiss,
   onSave,
 }: {
+  voice: (typeof REMOTE_VOICES)[number];
   value: string;
   onDismiss: () => void;
   onSave: (key: string) => void;
@@ -318,19 +317,19 @@ const GoogleKeyDialog = ({
 
   return (
     <Dialog.Root visible onDismiss={onDismiss}>
-      <Dialog.Title>Google API key</Dialog.Title>
+      <Dialog.Title>{voice.label}</Dialog.Title>
       <Dialog.Content>
         <TextInput
           style={[
             styles.keyInput,
             { color: theme.onSurface, borderColor: theme.outline },
           ]}
-          accessibilityLabel="Google API key"
-          placeholder="Paste your key"
+          accessibilityLabel={voice.label}
+          placeholder={voice.placeholder}
           placeholderTextColor={theme.onSurfaceVariant}
           value={key}
           onChangeText={setKey}
-          secureTextEntry
+          secureTextEntry={voice.secret}
           autoCapitalize="none"
           autoCorrect={false}
         />
@@ -358,7 +357,10 @@ const TTSTab = ({ scrollRef }: TTSTabProps) => {
   const [engineModalVisible, setEngineModalVisible] = useState(false);
   const [voiceModalVisible, setVoiceModalVisible] = useState(false);
   const [keyModalVisible, setKeyModalVisible] = useState(false);
-  const [googleKey = '', setGoogleKey] = useMMKVString(GOOGLE_TTS_KEY);
+  const remote = remoteVoice(tts?.voice?.identifier);
+  const [remoteValue = '', setRemoteValue] = useMMKVString(
+    (remote ?? REMOTE_VOICES[0]).storageKey,
+  );
   const [dragRate, setDragRate] = useState<number>();
   const [dragPitch, setDragPitch] = useState<number>();
 
@@ -433,10 +435,10 @@ const TTSTab = ({ scrollRef }: TTSTabProps) => {
                 theme={theme}
               />
 
-              {isGoogleVoice(tts?.voice?.identifier) ? (
+              {remote ? (
                 <List.Item
-                  title="Google API key"
-                  description={googleKey ? 'Saved on this phone' : 'Not set'}
+                  title={remote.label}
+                  description={remoteValue ? 'Saved on this phone' : 'Not set'}
                   onPress={() => setKeyModalVisible(true)}
                   right="chevron-right"
                   theme={theme}
@@ -523,12 +525,13 @@ const TTSTab = ({ scrollRef }: TTSTabProps) => {
         onSelect={handleEngineSelect}
         currentEngine={tts?.engine}
       />
-      {keyModalVisible ? (
-        <GoogleKeyDialog
-          value={googleKey}
+      {keyModalVisible && remote ? (
+        <RemoteVoiceDialog
+          voice={remote}
+          value={remoteValue}
           onDismiss={() => setKeyModalVisible(false)}
           onSave={key => {
-            setGoogleKey(key);
+            setRemoteValue(key);
             setKeyModalVisible(false);
           }}
         />

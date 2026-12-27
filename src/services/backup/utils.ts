@@ -4,7 +4,7 @@ import { S3_BACKUP_CONFIG } from '@hooks/persisted/useS3Backup';
 import { OLD_TRACKED_NOVEL_PREFIX } from '@hooks/persisted/migrations/trackerMigration';
 import { LAST_UPDATE_TIME } from '@hooks/persisted/useUpdates';
 import { MMKVStorage } from '@utils/mmkv/mmkv';
-import { GOOGLE_TTS_KEY } from '@screens/reader/utils/ttsSettings';
+import { REMOTE_VOICES } from '@screens/reader/utils/ttsSettings';
 import { version } from '../../../package.json';
 import {
   _restoreNovelsAndChapters,
@@ -346,8 +346,8 @@ const EXCLUDED_BACKUP_MMKV_KEYS = new Set([
   S3_BACKUP_CONFIG,
   LAST_UPDATE_TIME,
   INSTALLED_PLUGINS_KEY,
-  // The person's own API key stays on this device
-  GOOGLE_TTS_KEY,
+  // The person's own API key and computer address stay on this device
+  ...REMOTE_VOICES.map(voice => voice.storageKey),
 ]);
 
 const backupMMKVData = () => {
