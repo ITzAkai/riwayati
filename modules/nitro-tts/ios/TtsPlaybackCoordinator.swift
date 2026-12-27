@@ -14,6 +14,7 @@ final class TtsPlaybackCoordinator: NSObject, AVSpeechSynthesizerDelegate {
 
   private var paragraphs: [TtsParagraph] = []
   private var currentIndex = 0
+  private var isArabicQueue = false
   private var metadata: TtsMetadata?
   private var settings = TtsSettings(engineName: nil, voiceIdentifier: nil, rate: 1, pitch: 1)
   private var state: TtsPlaybackState = .idle
@@ -54,6 +55,7 @@ final class TtsPlaybackCoordinator: NSObject, AVSpeechSynthesizerDelegate {
 
     interruptSpeech()
     paragraphs = readableParagraphs
+    isArabicQueue = Self.isMostlyArabic(readableParagraphs.map { $0.text }.joined())
     currentIndex = min(max(initialIndex, 0), readableParagraphs.count - 1)
     metadata = nextMetadata
     settings = nextSettings
@@ -255,15 +257,56 @@ final class TtsPlaybackCoordinator: NSObject, AVSpeechSynthesizerDelegate {
       to: AVSpeechUtteranceMinimumSpeechRate...AVSpeechUtteranceMaximumSpeechRate
     )
     utterance.pitchMultiplier = Float(settings.pitch).clamped(to: 0.5...2.0)
-    if let identifier = settings.voiceIdentifier {
-      utterance.voice = AVSpeechSynthesisVoice(identifier: identifier)
-    }
+    utterance.voice = voiceForQueue()
     activeUtterance = utterance
     synthesizer.speak(utterance)
     state = .playing
     startDurationTimerIfNeeded()
     emitProgress()
     emitState()
+  }
+
+  /// Without a voice iOS reads in the device's language, so an Arabic chapter
+  /// on an English phone needs an Arabic voice picked for it. A chosen voice
+  /// that cannot read the chapter is passed over the same way.
+  private func voiceForQueue() -> AVSpeechSynthesisVoice? {
+    let chosen = settings.voiceIdentifier.flatMap { AVSpeechSynthesisVoice(identifier: $0) }
+    if isArabicQueue {
+      if let chosen, chosen.language.hasPrefix("ar") {
+        return chosen
+      }
+      return Self.bestArabicVoice()
+    }
+    let language = chosen?.language ?? AVSpeechSynthesisVoice.currentLanguageCode()
+    return language.hasPrefix("ar") ? AVSpeechSynthesisVoice(language: "en-US") : chosen
+  }
+
+  /// The best installed quality (premium, enhanced, then compact)
+  private static func bestArabicVoice() -> AVSpeechSynthesisVoice? {
+    let standard = AVSpeechSynthesisVoice(language: "ar-SA")
+    let best = AVSpeechSynthesisVoice.speechVoices()
+      .filter { $0.language.hasPrefix("ar") }
+      .max { $0.quality.rawValue < $1.quality.rawValue }
+    guard let best else { return standard }
+    if let standard, standard.quality.rawValue >= best.quality.rawValue {
+      return standard
+    }
+    return best
+  }
+
+  private static func isMostlyArabic(_ text: String) -> Bool {
+    var arabic = 0
+    var letters = 0
+    for scalar in text.unicodeScalars where scalar.properties.isAlphabetic {
+      letters += 1
+      switch scalar.value {
+      case 0x0600...0x06FF, 0x0750...0x077F, 0x08A0...0x08FF, 0xFB50...0xFDFF, 0xFE70...0xFEFF:
+        arabic += 1
+      default:
+        break
+      }
+    }
+    return arabic * 2 > letters
   }
 
   private func interruptSpeech() {

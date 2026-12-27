@@ -49,9 +49,11 @@ const VoicePickerModal: React.FC<VoicePickerModalProps> = ({
       }
     });
     return Array.from(languages).sort((a, b) => {
-      // System language first
+      // System language first, then Arabic
       if (a === systemLocale) return -1;
       if (b === systemLocale) return 1;
+      if (a === 'ar') return -1;
+      if (b === 'ar') return 1;
       return compareStrings(a, b);
     });
   }, [voices, systemLocale]);
@@ -59,10 +61,10 @@ const VoicePickerModal: React.FC<VoicePickerModalProps> = ({
   // Filter voices by selected languages
   const filteredVoices = useMemo(() => {
     if (selectedLanguages.length === 0) {
-      // Show system language voices by default
+      // Show system language and Arabic voices by default
       return voices.filter(voice => {
         const lang = voice.language?.split('-')[0];
-        return lang === systemLocale;
+        return lang === systemLocale || lang === 'ar';
       });
     }
 
@@ -109,7 +111,8 @@ const VoicePickerModal: React.FC<VoicePickerModalProps> = ({
               const isSystemLang = lang === systemLocale;
               const showingSystemOnly = selectedLanguages.length === 0;
               const isActive =
-                isSelected || (showingSystemOnly && isSystemLang);
+                isSelected ||
+                (showingSystemOnly && (isSystemLang || lang === 'ar'));
 
               return (
                 <Chip
