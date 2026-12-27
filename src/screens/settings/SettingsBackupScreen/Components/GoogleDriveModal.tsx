@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import {
   GoogleSignin,
   type User,
@@ -8,6 +8,7 @@ import {
   statusCodes,
 } from '@react-native-google-signin/google-signin';
 import * as Clipboard from 'expo-clipboard';
+import { GOOGLE_IOS_CLIENT_ID } from '@env';
 import { Dialog } from '@components';
 import { getString } from '@i18n/translations';
 import { DRIVE_ROOT_FOLDER_NAME, getBackups, makeDir } from '@api/drive';
@@ -37,6 +38,10 @@ const stripBackupSuffix = (name: string) => name.replace(/\.backup$/, '');
 
 type DriveStep = 'account' | 'create' | 'restore';
 
+// Configuring Google sign-in on iOS without a client ID only errors
+const isMissingIosClientId = () =>
+  Platform.OS === 'ios' && !GOOGLE_IOS_CLIENT_ID;
+
 interface GoogleDriveModalProps {
   visible: boolean;
   theme: ThemeColors;
@@ -53,7 +58,12 @@ export default function GoogleDriveModal({
   const [preparing, setPreparing] = useState(false);
 
   useEffect(() => {
-    GoogleSignin.configure({ scopes: [DRIVE_SCOPE] });
+    if (!isMissingIosClientId()) {
+      GoogleSignin.configure({
+        scopes: [DRIVE_SCOPE],
+        iosClientId: GOOGLE_IOS_CLIENT_ID,
+      });
+    }
     if (GoogleSignin.hasPreviousSignIn()) {
       const localUser = GoogleSignin.getCurrentUser();
       if (localUser?.scopes.includes(DRIVE_SCOPE)) {
@@ -64,6 +74,14 @@ export default function GoogleDriveModal({
   }, []);
 
   const signIn = async () => {
+    if (isMissingIosClientId()) {
+      showToast(
+        getString('backupScreen.drive.signInFailed', {
+          error: 'this build has no Google iOS client ID',
+        }),
+      );
+      return;
+    }
     try {
       await GoogleSignin.hasPlayServices();
       let response = await GoogleSignin.signIn();

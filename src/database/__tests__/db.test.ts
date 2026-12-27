@@ -19,6 +19,9 @@ import {
   runDatabaseBootstrap,
 } from '@database/db';
 
+// The db project has no React Native runtime, and db.ts reads Platform
+jest.mock('react-native', () => ({ Platform: { OS: 'android' } }));
+
 const MIGRATION_STATEMENTS = [
   `CREATE TABLE IF NOT EXISTS Category (
 	id integer PRIMARY KEY AUTOINCREMENT NOT NULL,

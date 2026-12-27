@@ -38,6 +38,7 @@
       ],
       "expo-web-browser",
       "./plugins/withReaderAssets",
+      "./plugins/withGoogleIosSignIn",
       [
         "expo-build-properties",
         {

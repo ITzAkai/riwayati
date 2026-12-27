@@ -1,5 +1,10 @@
 import { File, FileMode } from 'expo-file-system';
-import { EncodingType, StorageAccessFramework } from 'expo-file-system/legacy';
+import {
+  EncodingType,
+  StorageAccessFramework,
+  writeAsStringAsync,
+} from 'expo-file-system/legacy';
+import { Platform } from 'react-native';
 
 import NativeFile from '@modules/native-file';
 import { downloadFile } from '@plugins/helpers/fetch';
@@ -97,6 +102,45 @@ const detectFileExtension = async (path: string, fallback: string) => {
 export const sanitizeFileName = (name: string) =>
   name.replace(/[^a-zA-Z0-9]/g, '_');
 
+/** Returns `undefined` when the user closes the picker without a folder. */
+const pickFolder = async (): Promise<string | undefined> => {
+  // The Storage Access Framework is Android only
+  if (Platform.OS === 'ios') {
+    try {
+      return (await NativeFile.pickDirectory()).uri;
+    } catch (error) {
+      if ((error as { code?: string }).code === 'ECANCELLED') {
+        return undefined;
+      }
+      throw error;
+    }
+  }
+  const permissions =
+    await StorageAccessFramework.requestDirectoryPermissionsAsync();
+  return permissions.granted ? permissions.directoryUri : undefined;
+};
+
+/** iOS refuses to overwrite, so number repeats the way Android does */
+const copyIntoIosFolder = async (
+  path: string,
+  directoryUri: string,
+  baseName: string,
+  extension: string,
+) => {
+  const folder = directoryUri.replace(/\/$/, '');
+  let fileName = `${baseName}.${extension}`;
+  for (let copy = 1; await NativeFile.exists(`${folder}/${fileName}`); copy++) {
+    fileName = `${baseName}_${copy}.${extension}`;
+  }
+  await NativeFile.copyFileToDirectory(
+    path,
+    directoryUri,
+    fileName,
+    mimeTypeFor(extension),
+    false,
+  );
+};
+
 const writeDataUri = async (
   directoryUri: string,
   baseName: string,
@@ -108,6 +152,21 @@ const writeDataUri = async (
   const [mimeType, ...params] = meta.split(';');
   const isBase64 = params.some(param => param.toLowerCase() === 'base64');
   const extension = extensionFromMimeSubtype(mimeType.split('/')[1] ?? '');
+  const content = isBase64 ? payload : decodeURIComponent(payload);
+  const options = {
+    encoding: isBase64 ? EncodingType.Base64 : EncodingType.UTF8,
+  };
+
+  if (Platform.OS === 'ios') {
+    const tempPath = `${NativeFile.ExternalCachesDirectoryPath}/${baseName}.data`;
+    try {
+      await writeAsStringAsync(`file://${tempPath}`, content, options);
+      await copyIntoIosFolder(tempPath, directoryUri, baseName, extension);
+    } finally {
+      await NativeFile.unlink(tempPath).catch(() => undefined);
+    }
+    return;
+  }
 
   const destination = await StorageAccessFramework.createFileAsync(
     directoryUri,
@@ -116,8 +175,8 @@ const writeDataUri = async (
   );
   await StorageAccessFramework.writeAsStringAsync(
     destination,
-    isBase64 ? payload : decodeURIComponent(payload),
-    { encoding: isBase64 ? EncodingType.Base64 : EncodingType.UTF8 },
+    content,
+    options,
   );
 };
 
@@ -128,6 +187,10 @@ const copyLocalFile = async (
   fallbackExtension: string,
 ) => {
   const extension = await detectFileExtension(path, fallbackExtension);
+  if (Platform.OS === 'ios') {
+    await copyIntoIosFolder(path, directoryUri, baseName, extension);
+    return;
+  }
   const destination = await StorageAccessFramework.createFileAsync(
     directoryUri,
     `${baseName}.${extension}`,
@@ -152,12 +215,10 @@ export const saveImage = async ({
   baseName: string;
   requestInit?: ImageRequestInit;
 }): Promise<boolean> => {
-  const permissions =
-    await StorageAccessFramework.requestDirectoryPermissionsAsync();
-  if (!permissions.granted) {
+  const directoryUri = await pickFolder();
+  if (!directoryUri) {
     return false;
   }
-  const { directoryUri } = permissions;
 
   if (uri.startsWith('data:')) {
     await writeDataUri(directoryUri, baseName, uri);
