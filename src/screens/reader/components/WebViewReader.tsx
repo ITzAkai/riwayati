@@ -38,8 +38,8 @@ import { showToast } from '@utils/showToast';
 import { useChapterContext } from '../ChapterContext';
 import { ReaderSearchResult } from '../types';
 import { useTtsSession } from '../hooks/useTtsSession';
+import { toNativeTtsSettings } from '../utils/ttsSettings';
 import useNovelLinkNavigation from '../hooks/useNovelLinkNavigation';
-import type { TtsSettings } from '@modules/nitro-tts';
 import { ChapterInfo } from '@database/types';
 import { Dialog } from '@components/Dialog';
 import { TextInput } from 'react-native-paper';
@@ -118,15 +118,6 @@ const areTTSSettingsEqual = (
     a.engine?.name === b.engine?.name
   );
 };
-
-const toNativeTtsSettings = (
-  settings: ChapterReaderSettings['tts'],
-): TtsSettings => ({
-  engineName: settings?.engine?.name,
-  voiceIdentifier: settings?.voice?.identifier,
-  rate: settings?.rate ?? 1,
-  pitch: settings?.pitch ?? 1,
-});
 
 /**
  * The adjacent chapters are resolved after the chapter itself is on screen, so
@@ -263,6 +254,7 @@ const WebViewReader: React.FC<WebViewReaderProps> = ({
   const adjacentChapterScriptRef = useRef(buildAdjacentChapterScript());
   const {
     command: runTtsCommand,
+    error: ttsError,
     cancelSleepTimer,
     loadQueue,
     loadAndPlay,
@@ -273,6 +265,12 @@ const WebViewReader: React.FC<WebViewReaderProps> = ({
     sleepTimer,
     updateSettings: updateTtsSettings,
   } = useTtsSession();
+
+  useEffect(() => {
+    if (ttsError) {
+      showToast(ttsError);
+    }
+  }, [ttsError]);
 
   const cancelTtsTransition = useCallback(() => {
     ttsTransitionGenerationRef.current += 1;
