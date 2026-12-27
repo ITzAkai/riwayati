@@ -14,14 +14,22 @@ final class HybridTtsFactory: HybridTtsFactorySpec {
 
   /// iOS ignores `engineName` and lists the system's speech-synthesis voices.
   func getVoices(engineName: String?) throws -> Promise<[TtsVoice]> {
-    let voices = AVSpeechSynthesisVoice.speechVoices()
+    // Google's Arabic WaveNet voices, which need the person's own API key
+    let google = [("A", "female"), ("B", "male"), ("C", "male"), ("D", "female")].map { letter, gender in
+      TtsVoice(
+        identifier: GoogleTtsPlayer.voicePrefix + "ar-XA-Wavenet-" + letter,
+        name: "Google \(letter) (\(gender))",
+        language: "ar-XA"
+      )
+    }
+    let voices = (google + AVSpeechSynthesisVoice.speechVoices()
       .map { voice in
         TtsVoice(
           identifier: voice.identifier,
           name: voice.name,
           language: voice.language
         )
-      }
+      })
       .sorted { $0.name < $1.name }
     return Promise.resolved(withResult: voices)
   }

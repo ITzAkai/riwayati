@@ -6,8 +6,14 @@ import {
   StyleSheet,
   Text,
   ScrollView,
+  TextInput,
   type ScrollViewInstance,
 } from 'react-native';
+import { useMMKVString } from 'react-native-mmkv';
+import {
+  GOOGLE_TTS_KEY,
+  isGoogleVoice,
+} from '@screens/reader/utils/ttsSettings';
 import { Dialog, List, Slider, SwitchItem } from '@components';
 import { getLocales } from 'expo-localization';
 import { Tts, TtsEngine, TtsVoice } from '@modules/nitro-tts';
@@ -298,6 +304,45 @@ const EnginePickerModal: React.FC<EnginePickerModalProps> = ({
   );
 };
 
+const GoogleKeyDialog = ({
+  value,
+  onDismiss,
+  onSave,
+}: {
+  value: string;
+  onDismiss: () => void;
+  onSave: (key: string) => void;
+}) => {
+  const theme = useTheme();
+  const [key, setKey] = useState(value);
+
+  return (
+    <Dialog.Root visible onDismiss={onDismiss}>
+      <Dialog.Title>Google API key</Dialog.Title>
+      <Dialog.Content>
+        <TextInput
+          style={[
+            styles.keyInput,
+            { color: theme.onSurface, borderColor: theme.outline },
+          ]}
+          accessibilityLabel="Google API key"
+          placeholder="Paste your key"
+          placeholderTextColor={theme.onSurfaceVariant}
+          value={key}
+          onChangeText={setKey}
+          secureTextEntry
+          autoCapitalize="none"
+          autoCorrect={false}
+        />
+      </Dialog.Content>
+      <Dialog.Actions>
+        <Dialog.Action title="Cancel" onPress={onDismiss} />
+        <Dialog.Action title="Save" onPress={() => onSave(key.trim())} />
+      </Dialog.Actions>
+    </Dialog.Root>
+  );
+};
+
 interface TTSTabProps {
   scrollRef?: Ref<ScrollViewInstance>;
 }
@@ -312,6 +357,8 @@ const TTSTab = ({ scrollRef }: TTSTabProps) => {
   const [voices, setVoices] = useState<TtsVoice[]>([]);
   const [engineModalVisible, setEngineModalVisible] = useState(false);
   const [voiceModalVisible, setVoiceModalVisible] = useState(false);
+  const [keyModalVisible, setKeyModalVisible] = useState(false);
+  const [googleKey = '', setGoogleKey] = useMMKVString(GOOGLE_TTS_KEY);
   const [dragRate, setDragRate] = useState<number>();
   const [dragPitch, setDragPitch] = useState<number>();
 
@@ -385,6 +432,16 @@ const TTSTab = ({ scrollRef }: TTSTabProps) => {
                 right="chevron-right"
                 theme={theme}
               />
+
+              {isGoogleVoice(tts?.voice?.identifier) ? (
+                <List.Item
+                  title="Google API key"
+                  description={googleKey ? 'Saved on this phone' : 'Not set'}
+                  onPress={() => setKeyModalVisible(true)}
+                  right="chevron-right"
+                  theme={theme}
+                />
+              ) : null}
 
               <View style={styles.sliderSection}>
                 <Text style={[styles.sliderLabel, { color: theme.onSurface }]}>
@@ -466,6 +523,16 @@ const TTSTab = ({ scrollRef }: TTSTabProps) => {
         onSelect={handleEngineSelect}
         currentEngine={tts?.engine}
       />
+      {keyModalVisible ? (
+        <GoogleKeyDialog
+          value={googleKey}
+          onDismiss={() => setKeyModalVisible(false)}
+          onSave={key => {
+            setGoogleKey(key);
+            setKeyModalVisible(false);
+          }}
+        />
+      ) : null}
       <VoicePickerModal
         visible={voiceModalVisible}
         onDismiss={() => setVoiceModalVisible(false)}
@@ -516,6 +583,13 @@ const styles = StyleSheet.create({
   languageChip: {
     marginEnd: 8,
     marginBottom: 8,
+  },
+  keyInput: {
+    height: 48,
+    borderWidth: 1,
+    borderRadius: 4,
+    paddingHorizontal: 16,
+    fontSize: 16,
   },
   voiceList: {
     maxHeight: 350,

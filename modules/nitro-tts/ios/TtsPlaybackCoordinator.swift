@@ -6,6 +6,8 @@ final class TtsPlaybackCoordinator: NSObject, AVSpeechSynthesizerDelegate {
   static let shared = TtsPlaybackCoordinator()
 
   private let synthesizer = AVSpeechSynthesizer()
+  private let google = GoogleTtsPlayer()
+  private var googleFailed = false
   private let stateListeners = TtsListenerRegistry<TtsPlaybackState>()
   private let progressListeners = TtsListenerRegistry<TtsProgress>()
   private let errorListeners = TtsListenerRegistry<String>()
@@ -56,6 +58,7 @@ final class TtsPlaybackCoordinator: NSObject, AVSpeechSynthesizerDelegate {
     interruptSpeech()
     paragraphs = readableParagraphs
     isArabicQueue = Self.isMostlyArabic(readableParagraphs.map { $0.text }.joined())
+    googleFailed = false
     currentIndex = min(max(initialIndex, 0), readableParagraphs.count - 1)
     metadata = nextMetadata
     settings = nextSettings
@@ -71,8 +74,12 @@ final class TtsPlaybackCoordinator: NSObject, AVSpeechSynthesizerDelegate {
       fail("Load a paragraph queue before starting TTS.")
       return
     }
-    if synthesizer.isPaused {
-      synthesizer.continueSpeaking()
+    if synthesizer.isPaused || google.isPaused {
+      if google.isPaused {
+        google.resume()
+      } else {
+        synthesizer.continueSpeaking()
+      }
       state = .playing
       startDurationTimerIfNeeded()
       emitState()
@@ -84,7 +91,11 @@ final class TtsPlaybackCoordinator: NSObject, AVSpeechSynthesizerDelegate {
   func pause() {
     precondition(Thread.isMainThread)
     guard state == .playing else { return }
-    synthesizer.pauseSpeaking(at: .immediate)
+    if google.isActive {
+      google.pause()
+    } else {
+      synthesizer.pauseSpeaking(at: .immediate)
+    }
     sleepTimer?.invalidate()
     sleepTimer = nil
     state = .paused
@@ -143,6 +154,7 @@ final class TtsPlaybackCoordinator: NSObject, AVSpeechSynthesizerDelegate {
     precondition(Thread.isMainThread)
     let shouldResume = state == .playing
     settings = nextSettings
+    googleFailed = false
     if shouldResume {
       speakCurrent()
     }
@@ -221,6 +233,10 @@ final class TtsPlaybackCoordinator: NSObject, AVSpeechSynthesizerDelegate {
   ) {
     guard utterance === activeUtterance else { return }
     activeUtterance = nil
+    advance()
+  }
+
+  private func advance() {
     if currentIndex >= paragraphs.count - 1 {
       completeQueue()
     } else {
@@ -249,6 +265,36 @@ final class TtsPlaybackCoordinator: NSObject, AVSpeechSynthesizerDelegate {
       return
     }
 
+    // Set first: Google can report a failure before speak() returns
+    state = .playing
+    if let voice = googleVoice() {
+      // iOS has no speech engines, so the engine name carries the API key
+      google.speak(
+        text: paragraphs[currentIndex].text,
+        next: currentIndex + 1 < paragraphs.count ? paragraphs[currentIndex + 1].text : nil,
+        voice: voice,
+        key: settings.engineName ?? "",
+        rate: Float(settings.rate),
+        onFinish: { [weak self] in self?.advance() },
+        onError: { [weak self] message in
+          // The rest of the chapter is read by the iPhone's own voice
+          guard let self else { return }
+          self.googleFailed = true
+          self.errorListeners.emit("Google voice: " + message)
+          if self.state == .playing {
+            self.speakCurrent()
+          }
+        }
+      )
+    } else {
+      speakWithSystemVoice()
+    }
+    startDurationTimerIfNeeded()
+    emitProgress()
+    emitState()
+  }
+
+  private func speakWithSystemVoice() {
     let paragraph = paragraphs[currentIndex]
     let utterance = AVSpeechUtterance(string: paragraph.text)
     utterance.rate = (
@@ -260,10 +306,21 @@ final class TtsPlaybackCoordinator: NSObject, AVSpeechSynthesizerDelegate {
     utterance.voice = voiceForQueue()
     activeUtterance = utterance
     synthesizer.speak(utterance)
-    state = .playing
-    startDurationTimerIfNeeded()
-    emitProgress()
-    emitState()
+  }
+
+  /// The Google voice to read this chapter with, if one is chosen and usable
+  private func googleVoice() -> String? {
+    guard
+      isArabicQueue, !googleFailed,
+      let identifier = settings.voiceIdentifier,
+      identifier.hasPrefix(GoogleTtsPlayer.voicePrefix)
+    else { return nil }
+    if (settings.engineName ?? "").isEmpty {
+      googleFailed = true
+      errorListeners.emit("Add your Google API key to use this voice.")
+      return nil
+    }
+    return String(identifier.dropFirst(GoogleTtsPlayer.voicePrefix.count))
   }
 
   /// Without a voice iOS reads in the device's language, so an Arabic chapter
@@ -311,6 +368,7 @@ final class TtsPlaybackCoordinator: NSObject, AVSpeechSynthesizerDelegate {
 
   private func interruptSpeech() {
     activeUtterance = nil
+    google.stop()
     if synthesizer.isSpeaking || synthesizer.isPaused {
       synthesizer.stopSpeaking(at: .immediate)
     }
