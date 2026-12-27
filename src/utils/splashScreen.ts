@@ -38,6 +38,9 @@ export const hideSplashScreenEventually = () => {
   fallbackTimer = setTimeout(hideSplashScreen, MAX_WAIT_AFTER_INIT_MS);
 };
 
+// Hard safety fallback so an unexpected startup error never leaves iOS stuck on the logo forever.
+setTimeout(hideSplashScreen, 6000);
+
 /**
  * Resolves once the splash has finished fading out. System bar styles applied
  * while it is still visible would be drawn over the splash background.
