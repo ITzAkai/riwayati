@@ -2,20 +2,41 @@ import type { ChapterReaderSettings } from '@hooks/persisted/useSettings';
 import type { TtsSettings } from '@modules/nitro-tts';
 import { MMKVStorage } from '@utils/mmkv/mmkv';
 
-/** Kept apart from the reader settings so that backups can leave it out */
-export const GOOGLE_TTS_KEY = 'GOOGLE_TTS_KEY';
+/**
+ * Voices made off the phone, each with one private value of the person's own.
+ * The values are kept apart from the reader settings so backups leave them out.
+ */
+export const REMOTE_VOICES = [
+  {
+    prefix: 'google:',
+    storageKey: 'GOOGLE_TTS_KEY',
+    label: 'Google API key',
+    placeholder: 'Paste your key',
+    secret: true,
+  },
+  {
+    prefix: 'silma:',
+    storageKey: 'SILMA_TTS_URL',
+    label: 'Computer address',
+    placeholder: 'http://192.168.1.5:8765/...',
+    secret: false,
+  },
+];
 
-export const isGoogleVoice = (identifier?: string) =>
-  identifier?.startsWith('google:') === true;
+export const remoteVoice = (identifier?: string) =>
+  REMOTE_VOICES.find(voice => identifier?.startsWith(voice.prefix));
 
 export const toNativeTtsSettings = (
   settings: ChapterReaderSettings['tts'],
-): TtsSettings => ({
-  // iOS has no speech engines, so a Google voice sends its API key in this slot
-  engineName: isGoogleVoice(settings?.voice?.identifier)
-    ? MMKVStorage.getString(GOOGLE_TTS_KEY)
-    : settings?.engine?.name,
-  voiceIdentifier: settings?.voice?.identifier,
-  rate: settings?.rate ?? 1,
-  pitch: settings?.pitch ?? 1,
-});
+): TtsSettings => {
+  const remote = remoteVoice(settings?.voice?.identifier);
+  return {
+    // iOS has no speech engines, so a remote voice sends its value in this slot
+    engineName: remote
+      ? MMKVStorage.getString(remote.storageKey)
+      : settings?.engine?.name,
+    voiceIdentifier: settings?.voice?.identifier,
+    rate: settings?.rate ?? 1,
+    pitch: settings?.pitch ?? 1,
+  };
+};

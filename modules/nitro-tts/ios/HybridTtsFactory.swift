@@ -17,12 +17,18 @@ final class HybridTtsFactory: HybridTtsFactorySpec {
     // Google's Arabic WaveNet voices, which need the person's own API key
     let google = [("A", "female"), ("B", "male"), ("C", "male"), ("D", "female")].map { letter, gender in
       TtsVoice(
-        identifier: GoogleTtsPlayer.voicePrefix + "ar-XA-Wavenet-" + letter,
+        identifier: RemoteTtsPlayer.googlePrefix + "ar-XA-Wavenet-" + letter,
         name: "Google \(letter) (\(gender))",
         language: "ar-XA"
       )
     }
-    let voices = (google + AVSpeechSynthesisVoice.speechVoices()
+    // SILMA runs on the person's own computer, which needs its address
+    let silma = TtsVoice(
+      identifier: RemoteTtsPlayer.silmaPrefix + "fusha",
+      name: "SILMA (your computer)",
+      language: "ar-SA"
+    )
+    let voices = (google + [silma] + AVSpeechSynthesisVoice.speechVoices()
       .map { voice in
         TtsVoice(
           identifier: voice.identifier,

@@ -115,6 +115,7 @@
       "bundleIdentifier": "com.rajarsheechatterjee.LNReader",
       "infoPlist": {
         "UIBackgroundModes": ["audio"],
+        "NSLocalNetworkUsageDescription": "Used to reach the read-aloud voice running on your own computer.",
         "NSAppTransportSecurity": {
           "NSAllowsArbitraryLoads": true
         },
