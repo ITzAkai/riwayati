@@ -63,6 +63,19 @@ jobs:
             --clean \
             --non-interactive
 
+      # Xcode keys each compile by its content, so a fresh runner reuses
+      # the last build's output instead of compiling every library again
+      - name: Read Xcode Version
+        id: xcode
+        run: echo "build=$(xcodebuild -version | awk '/Build version/ { print $3 }')" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Compiled Code
+        uses: actions/cache@v6
+        with:
+          path: ~/Library/Caches/xcode-cas
+          key: xcode-cas-${{ steps.xcode.outputs.build }}-${{ hashFiles('pnpm-lock.yaml', 'patches/**') }}
+          restore-keys: xcode-cas-${{ steps.xcode.outputs.build }}-
+
       - name: Build Unsigned IPA
         working-directory: ios
         run: |
@@ -80,7 +93,11 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
+            COMPILATION_CACHE_ENABLE_CACHING=YES \
+            COMPILATION_CACHE_CAS_PATH="$HOME/Library/Caches/xcode-cas" \
             build
+
+          du -sh "$HOME/Library/Caches/xcode-cas"
 
           mkdir -p build/ipa/Payload
           cp -R build/Build/Products/Release-iphoneos/LNReader.app build/ipa/Payload/
