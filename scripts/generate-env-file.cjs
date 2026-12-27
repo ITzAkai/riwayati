@@ -163,6 +163,10 @@ const anilistClientId = resolveOptionalValue({
   existingValue: readEnvValue(envFilePath, 'ANILIST_CLIENT_ID'),
   environmentValue: process.env.ANILIST_CLIENT_ID,
 });
+const googleIosClientId = resolveOptionalValue({
+  existingValue: readEnvValue(envFilePath, 'GOOGLE_IOS_CLIENT_ID'),
+  environmentValue: process.env.GOOGLE_IOS_CLIENT_ID,
+});
 
 const gitHash = args['git-hash'] || getGitHash();
 const releaseDate = args['release-date'] || formatUtcDate(new Date());
@@ -179,6 +183,7 @@ const generatedEnvContent = [
   formatEnvEntry('WITH_ROZENITE', rozeniteEnabled),
   formatEnvEntry('MYANIMELIST_CLIENT_ID', myanimelistClientId),
   formatEnvEntry('ANILIST_CLIENT_ID', anilistClientId),
+  formatEnvEntry('GOOGLE_IOS_CLIENT_ID', googleIosClientId),
   '',
 ]
   .filter(value => value !== undefined)
@@ -209,6 +214,9 @@ export const MYANIMELIST_CLIENT_ID: string | undefined = ${formatTypeScriptValue
 export const ANILIST_CLIENT_ID: string | undefined = ${formatTypeScriptValue(
   anilistClientId,
 )};
+export const GOOGLE_IOS_CLIENT_ID: string | undefined = ${formatTypeScriptValue(
+  googleIosClientId,
+)};
 
 export default {
   BUILD_TYPE,
@@ -217,6 +225,7 @@ export default {
   NODE_ENV,
   MYANIMELIST_CLIENT_ID,
   ANILIST_CLIENT_ID,
+  GOOGLE_IOS_CLIENT_ID,
 };
 `;
 
@@ -250,6 +259,7 @@ try {
       ? 'configured'
       : 'not configured',
     ANILIST_CLIENT_ID: anilistClientId ? 'configured' : 'not configured',
+    GOOGLE_IOS_CLIENT_ID: googleIosClientId ? 'configured' : 'not configured',
   });
 } catch (err) {
   console.error('Error: Could not generate build environment:', err.message);

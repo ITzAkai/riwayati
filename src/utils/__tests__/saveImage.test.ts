@@ -1,5 +1,9 @@
 import { File } from 'expo-file-system';
-import { StorageAccessFramework } from 'expo-file-system/legacy';
+import {
+  StorageAccessFramework,
+  writeAsStringAsync,
+} from 'expo-file-system/legacy';
+import { Platform } from 'react-native';
 
 import NativeFile from '@modules/native-file';
 import { downloadFile } from '@plugins/helpers/fetch';
@@ -17,6 +21,7 @@ jest.mock('expo-file-system', () => ({
 
 jest.mock('expo-file-system/legacy', () => ({
   EncodingType: { Base64: 'base64', UTF8: 'utf8' },
+  writeAsStringAsync: jest.fn(),
   StorageAccessFramework: {
     requestDirectoryPermissionsAsync: jest.fn(),
     createFileAsync: jest.fn(),
@@ -38,6 +43,7 @@ const mockedDownloadFile = downloadFile as jest.MockedFunction<
 
 beforeEach(() => {
   jest.clearAllMocks();
+  jest.replaceProperty(Platform, 'OS', 'android');
   saf.requestDirectoryPermissionsAsync.mockResolvedValue({
     granted: true,
     directoryUri: 'content://folder',
@@ -172,6 +178,65 @@ describe('saveImage', () => {
       'content://folder',
       'img.gif',
       'image/gif',
+    );
+  });
+});
+
+describe('saveImage on iOS', () => {
+  beforeEach(() => {
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    mockedNativeFile.pickDirectory.mockResolvedValue({
+      uri: 'file:///picked/',
+      name: 'picked',
+    });
+    mockedNativeFile.exists.mockResolvedValue(false);
+  });
+
+  it('writes nothing when the picker is cancelled', async () => {
+    mockedNativeFile.pickDirectory.mockRejectedValue(
+      Object.assign(new Error('cancelled'), { code: 'ECANCELLED' }),
+    );
+
+    await expect(
+      saveImage({ uri: '/covers/a.gif', baseName: 'img' }),
+    ).resolves.toBe(false);
+    expect(mockedNativeFile.copyFileToDirectory).not.toHaveBeenCalled();
+  });
+
+  it('numbers a repeated name instead of failing', async () => {
+    mockedNativeFile.exists.mockImplementation(
+      async path => path === 'file:///picked/img.gif',
+    );
+
+    await saveImage({ uri: '/covers/a.gif', baseName: 'img' });
+
+    expect(mockedNativeFile.copyFileToDirectory).toHaveBeenCalledWith(
+      '/covers/a.gif',
+      'file:///picked/',
+      'img_1.gif',
+      'image/gif',
+      false,
+    );
+    expect(saf.requestDirectoryPermissionsAsync).not.toHaveBeenCalled();
+  });
+
+  it('saves a data URI through a temporary file', async () => {
+    await saveImage({ uri: 'data:image/webp;base64,AAAA', baseName: 'img' });
+
+    expect(writeAsStringAsync).toHaveBeenCalledWith(
+      'file:///mock/caches/img.data',
+      'AAAA',
+      { encoding: 'base64' },
+    );
+    expect(mockedNativeFile.copyFileToDirectory).toHaveBeenCalledWith(
+      '/mock/caches/img.data',
+      'file:///picked/',
+      'img.webp',
+      'image/webp',
+      false,
+    );
+    expect(mockedNativeFile.unlink).toHaveBeenCalledWith(
+      '/mock/caches/img.data',
     );
   });
 });
