@@ -296,7 +296,7 @@ const ComfortableTitle = ({
 const CompactTitle = ({ novelName }: { novelName: string }) => (
   <View style={styles.titleContainer}>
     <LinearGradient
-      colors={['transparent', 'rgba(0,0,0,0.7)']}
+      colors={['transparent', 'rgba(0,0,0,0.45)', 'rgba(0,0,0,0.88)']}
       style={styles.linearGradient}
     >
       <Text numberOfLines={2} style={[styles.title, styles.compactTitle]}>
@@ -391,71 +391,78 @@ const DownloadBadge: React.FC<DownloadBadgeProps> = ({
 
 const styles = StyleSheet.create({
   LeftBorderRadius: {
-    borderBottomLeftRadius: 4,
-    borderTopLeftRadius: 4,
+    borderBottomLeftRadius: 999,
+    borderTopLeftRadius: 999,
   },
   RightBorderRadius: {
-    borderBottomRightRadius: 4,
-    borderTopRightRadius: 4,
+    borderBottomRightRadius: 999,
+    borderTopRightRadius: 999,
   },
   activityBadge: {
+    borderRadius: 999,
     marginHorizontal: 4,
     padding: 4,
   },
   badgeContainer: {
     flexDirection: 'row',
-    left: 10,
+    left: 11,
     position: 'absolute',
-    top: 10,
+    top: 11,
     zIndex: 1,
   },
   compactTitle: {
     color: 'rgba(255,255,255,1)',
-    textShadowColor: 'rgba(0, 0, 0, 0.75)',
-    textShadowOffset: { width: -1, height: 1 },
-    textShadowRadius: 10,
+    fontWeight: '600',
+    textShadowColor: 'rgba(0, 0, 0, 0.85)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 6,
   },
   compactTitleContainer: {
-    bottom: 4,
-    left: 4,
+    bottom: 4.8,
+    left: 4.8,
     position: 'absolute',
-    right: 4,
+    right: 4.8,
   },
   continueReadingButton: {
     alignItems: 'center',
-    borderRadius: 8,
-    height: 36,
+    borderRadius: 999,
+    height: 34,
     justifyContent: 'center',
     overflow: 'hidden',
-    width: 36,
+    width: 34,
   },
   continueReadingOverlay: {
     position: 'absolute',
     right: 12,
   },
   downloadBadge: {
-    borderBottomLeftRadius: 4,
-    borderTopLeftRadius: 4,
-    fontSize: 12,
-    paddingHorizontal: 5,
-    paddingTop: 2,
+    borderBottomLeftRadius: 999,
+    borderTopLeftRadius: 999,
+    fontSize: 11,
+    fontWeight: '700',
+    paddingHorizontal: 7,
+    paddingVertical: 2,
   },
   extensionIcon: {
-    borderRadius: 4,
+    borderRadius: 10,
     height: 42,
     width: 42,
   },
   inLibraryBadge: {
-    fontSize: 12,
-    paddingHorizontal: 4,
-    paddingVertical: 2,
+    borderRadius: 999,
+    fontSize: 11,
+    fontWeight: '700',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
   },
   linearGradient: {
-    borderRadius: 4,
+    borderBottomLeftRadius: 12,
+    borderBottomRightRadius: 12,
+    paddingTop: 18,
   },
   listView: {
     alignItems: 'center',
-    borderRadius: 4,
+    borderRadius: 12,
     flex: 1,
     flexDirection: 'row',
     paddingHorizontal: 12,
@@ -463,40 +470,45 @@ const styles = StyleSheet.create({
   },
 
   pinBadge: {
+    borderRadius: 999,
     marginEnd: 4,
-    padding: 3,
+    padding: 4,
   },
   opac: {
-    borderRadius: 4,
+    borderRadius: 12,
     flex: 1,
     padding: 4.8,
   },
   opacityPoint5: { opacity: 0.5 },
   padding4: { padding: 4 },
   selectedNovelCover: {
-    opacity: 0.8,
+    opacity: 0.85,
   },
   standardBorderRadius: {
-    borderRadius: 4,
+    borderRadius: 12,
   },
   standardNovelCover: {
-    borderRadius: 6,
+    borderRadius: 14,
     overflow: 'hidden',
   },
   title: {
     fontFamily: 'pt-sans-bold',
-    fontSize: 14,
-    padding: 8,
+    fontSize: 13,
+    paddingHorizontal: 8,
+    paddingBottom: 7,
+    paddingTop: 4,
   },
   titleContainer: {
-    borderRadius: 4,
+    borderRadius: 12,
     flex: 1,
+    overflow: 'hidden',
   },
   unreadBadge: {
-    borderBottomRightRadius: 4,
-    borderTopRightRadius: 4,
-    fontSize: 12,
-    paddingHorizontal: 4,
-    paddingTop: 2,
+    borderBottomRightRadius: 999,
+    borderTopRightRadius: 999,
+    fontSize: 11,
+    fontWeight: '700',
+    paddingHorizontal: 7,
+    paddingVertical: 2,
   },
 });

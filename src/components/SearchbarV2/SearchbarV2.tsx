@@ -55,12 +55,21 @@ const Searchbar: React.FC<SearcbarProps> = ({
   const focusSearchbar = () => searchbarRef.current?.focus();
   const [extraMenu, showExtraMenu] = useState(false);
 
+  const glassBg = theme.isDark
+    ? 'rgba(255, 255, 255, 0.08)'
+    : 'rgba(0, 0, 0, 0.05)';
+  const glassBorder = theme.isDark
+    ? 'rgba(255, 255, 255, 0.12)'
+    : 'rgba(0, 0, 0, 0.08)';
+  const menuBg = theme.isDark ? '#1C1C20' : '#FFFFFF';
+
   return (
     <View
       style={[
         styles.searchbarContainer,
         {
-          backgroundColor: theme.surface2,
+          backgroundColor: glassBg,
+          borderColor: glassBorder,
         },
       ]}
     >
@@ -118,15 +127,19 @@ const Searchbar: React.FC<SearcbarProps> = ({
               theme={theme}
             />
           }
-          contentStyle={{
-            backgroundColor: theme.surface2,
-          }}
+          contentStyle={[
+            styles.menuContent,
+            {
+              backgroundColor: menuBg,
+              borderColor: glassBorder,
+            },
+          ]}
         >
           {menuButtons?.map((button, index) => (
             <Menu.Item
               key={index}
               title={button.title}
-              style={{ backgroundColor: theme.surface2 }}
+              style={{ backgroundColor: menuBg }}
               titleStyle={{
                 color: theme.onSurface,
               }}
@@ -147,15 +160,21 @@ const Searchbar: React.FC<SearcbarProps> = ({
 export default memo(Searchbar);
 
 const styles = StyleSheet.create({
+  menuContent: {
+    borderRadius: 20,
+    borderWidth: StyleSheet.hairlineWidth * 2,
+    overflow: 'hidden',
+  },
   searchbarContainer: {
     alignItems: 'center',
-    borderRadius: 28,
+    borderRadius: 999,
+    borderWidth: StyleSheet.hairlineWidth * 2,
     flexDirection: 'row',
-    marginBottom: 12,
+    marginBottom: 10,
     marginHorizontal: 16,
     marginTop: 8,
-    minHeight: 56,
-    paddingHorizontal: 8,
+    minHeight: 48,
+    paddingHorizontal: 6,
     zIndex: 1,
   },
   textInput: {

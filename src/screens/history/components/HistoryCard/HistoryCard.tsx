@@ -71,7 +71,13 @@ const HistoryCard: React.FC<HistoryCardProps> = ({ history, onRemove }) => {
           >
             {history.novelName}
           </Text>
-          <Text style={{ color: theme.onSurfaceVariant }}>
+          <Text
+            numberOfLines={1}
+            style={[
+              styles.subtitle,
+              { color: theme.onSurfaceVariant },
+            ]}
+          >
             {`${getString('historyScreen.chapter')} ${
               history.chapterNumber
             } • ${dayjs(history.readTime).format('LT').toUpperCase()}` +
@@ -117,17 +123,22 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   cover: {
-    borderRadius: 4,
-    height: 80,
-    width: 56,
+    borderRadius: 10,
+    height: 78,
+    width: 54,
   },
   detailsContainer: {
     flex: 1,
     justifyContent: 'center',
-    marginStart: 16,
-    minHeight: 80,
+    marginStart: 14,
+    minHeight: 78,
   },
   novelName: {
+    fontSize: 15,
+    fontWeight: '600',
     marginBottom: 4,
+  },
+  subtitle: {
+    fontSize: 13,
   },
 });
