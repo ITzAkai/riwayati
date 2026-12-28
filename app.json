@@ -1,21 +1,21 @@
 {
   "expo": {
     "version": "2.1.5",
-    "name": "LNReader",
+    "name": "Riwayati",
     "slug": "LNReader",
     "scheme": "lnreader",
-    "icon": "./assets/native/ic_launcher.png",
+    "icon": "./assets/native/riwayati_icon.png",
     "plugins": [
       "./plugins/withAndroidCustomizations",
       [
         "expo-splash-screen",
         {
-          "image": "./assets/native/ic_launcher_round.png",
-          "backgroundColor": "#1D1B20",
+          "image": "./assets/native/riwayati_icon.png",
+          "backgroundColor": "#0B0F1A",
           "resizeMode": "contain",
           "dark": {
-            "image": "./assets/native/ic_launcher_round.png",
-            "backgroundColor": "#000000"
+            "image": "./assets/native/riwayati_icon.png",
+            "backgroundColor": "#0B0F1A"
           },
           "android": {
             "image": "./assets/native/splash_icon.png",

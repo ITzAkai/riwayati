@@ -1,15 +1,15 @@
 <div align="center">
 
-<img src=".github/readme-images/lnreader-ios-banner.jpg" alt="LNReader iOS — Light Novels • Arabic TTS • Cloud-Built IPA" width="100%" />
+<img src=".github/readme-images/riwayati-banner.jpg" alt="Riwayati (روايتي) — Light Novels • Arabic TTS • iOS" width="100%" />
 
 <br />
 
-[![Build iOS IPA](https://github.com/ITzAkai/lnreader-ios/actions/workflows/build-my-ios-ipa.yml/badge.svg)](https://github.com/ITzAkai/lnreader-ios/actions/workflows/build-my-ios-ipa.yml)
+[![Build Riwayati iOS IPA](https://github.com/ITzAkai/lnreader-ios/actions/workflows/build-my-ios-ipa.yml/badge.svg)](https://github.com/ITzAkai/lnreader-ios/actions/workflows/build-my-ios-ipa.yml)
 ![Platform](https://img.shields.io/badge/platform-iOS%20%7C%20iPadOS-0A84FF?style=flat-square&logo=apple&logoColor=white)
 ![Build](https://img.shields.io/badge/build-unsigned%20IPA%20(no%20Mac)-111827?style=flat-square&logo=githubactions&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/license-MIT-34D399?style=flat-square)](LICENSE)
 
-**A dedicated iOS edition of LNReader with Arabic TTS, iOS-specific fixes, and automated unsigned `.ipa` builds on GitHub Actions.**<br />
+**Riwayati (`روايتي`) — a dedicated iOS light novel reader with Arabic TTS, custom open-book identity, and automated unsigned `.ipa` builds on GitHub Actions.**<br />
 Maintained by **[ITzAkai](https://github.com/ITzAkai)** — no Mac, no Xcode, and no paid Apple Developer account required.
 
 [Download Latest IPA](https://github.com/ITzAkai/lnreader-ios/actions/workflows/build-my-ios-ipa.yml) · [Features](#-whats-inside) · [Install on iPhone](#-install-on-iphone) · [العربية](#-النسخة-العربية)
@@ -22,6 +22,7 @@ Maintained by **[ITzAkai](https://github.com/ITzAkai)** — no Mac, no Xcode, an
 
 | Feature | Details |
 | :--- | :--- |
+| **Custom Riwayati Identity** | New **`Riwayati`** home-screen name, custom 1024×1024 open-book & soundwave iOS app icon, and matching `#0B0F1A` dark splash screen. |
 | **Arabic Voice Reading (3 Modes)** | Read Arabic chapters with **automatic Arabic iOS voice**, **Google WaveNet**, or **self-hosted SILMA** running on your own computer. |
 | **Privacy-First TTS Storage** | Your `GOOGLE_TTS_KEY` and `SILMA_TTS_URL` stay locally on your phone (MMKV) and are **excluded from backups**. |
 | **Smart Fallback & Cap** | Google WaveNet stops short of the free monthly allowance and falls back cleanly to the iPhone's built-in voice on any error. |
@@ -35,9 +36,9 @@ Maintained by **[ITzAkai](https://github.com/ITzAkai)** — no Mac, no Xcode, an
 ## 📲 Install on iPhone
 
 1. Open the **[Actions](https://github.com/ITzAkai/lnreader-ios/actions/workflows/build-my-ios-ipa.yml)** tab.
-2. Click the latest green **`Build My LNReader iOS IPA`** run.
-3. Scroll to **Artifacts** and download **`LNReader-my-unsigned-ipa`**.
-4. Unzip it to extract **`LNReader-...-unsigned.ipa`**.
+2. Click the latest green **`Build Riwayati iOS IPA`** run.
+3. Scroll to **Artifacts** and download **`Riwayati-iOS-unsigned-ipa`**.
+4. Unzip it to extract **`Riwayati-...-unsigned.ipa`**.
 5. Sideload it onto your iPhone using **Sideloadly** or **AltStore** with a free Apple ID.
 6. On your iPhone, trust the developer profile under **Settings → General → VPN & Device Management** (and enable **Developer Mode** if prompted).
 
@@ -55,7 +56,7 @@ Open the reader bottom sheet → **TTS tab** and choose your voice:
 ## 🛠 Trigger a New Build
 
 - Push any commit to `main`, **or**
-- Open **Actions → Build My LNReader iOS IPA → Run workflow**.
+- Open **Actions → Build Riwayati iOS IPA → Run workflow**.
 
 ---
 
@@ -63,9 +64,10 @@ Open the reader bottom sheet → **TTS tab** and choose your voice:
 
 ## 🇸🇦 النسخة العربية
 
-**LNReader iOS** هي نسخة مخصصة لنظام **iOS و iPadOS** من قارئ الروايات الخفيفة **LNReader**، بإشراف **[ITzAkai](https://github.com/ITzAkai)**. تتميز بدعم كامل لقراءة الفصول العربية بالصوت، وإصلاحات خاصة بالآيفون، وبناء ملفات **`.ipa` غير موقّعة** تلقائياً عبر **GitHub Actions** — **بدون ماك، بدون Xcode، وبدون حساب مطوّر أبل مدفوع.**
+**Riwayati (روايتي)** هو قارئ روايات خفيفة مخصص لنظام **iOS و iPadOS**، بإشراف **[ITzAkai](https://github.com/ITzAkai)**. يأتي بهوية بصرية جديدة (أيقونة كتاب مفتوح يتحول إلى موجات صوتية + شاشة بداية داكنة)، ودعم كامل لقراءة الفصول العربية بالصوت، وإصلاحات خاصة بالآيفون، وبناء ملفات **`.ipa` غير موقّعة** تلقائياً عبر **GitHub Actions** — **بدون ماك، بدون Xcode، وبدون حساب مطوّر أبل مدفوع.**
 
 ### ✨ أبرز المميزات
+- **هوية جديدة باسم Riwayati:** اسم التطبيق على الشاشة الرئيسية، أيقونة كتاب مفتوح احترافية بدقة 1024×1024، وشاشة بداية داكنة متناسقة (`#0B0F1A`).
 - **قراءة صوتية عربية (3 خيارات):**
   - **صوت iOS العربي التلقائي:** يعمل أوفلاين ويتم اختياره تلقائياً للفصول العربية حتى لو لغة جهازك إنجليزية.
   - **أصوات Google WaveNet:** ضع مفتاح Google API الخاص بك لقراءة عربية طبيعية مع حد أمان للباقة المجانية ورجوع تلقائي لصوت الآيفون عند أي خطأ.
@@ -76,8 +78,8 @@ Open the reader bottom sheet → **TTS tab** and choose your voice:
 
 ### 📲 طريقة التثبيت على الآيفون
 1. افتح تبويب **[Actions](https://github.com/ITzAkai/lnreader-ios/actions/workflows/build-my-ios-ipa.yml)**.
-2. ادخل على آخر بناء ناجح **`Build My LNReader iOS IPA`**.
-3. من قسم **Artifacts** حمّل **`LNReader-my-unsigned-ipa`** وفك الضغط عنه للحصول على ملف **`.ipa`**.
+2. ادخل على آخر بناء ناجح **`Build Riwayati iOS IPA`**.
+3. من قسم **Artifacts** حمّل **`Riwayati-iOS-unsigned-ipa`** وفك الضغط عنه للحصول على ملف **`.ipa`**.
 4. ثبّته على آيفونك باستخدام **Sideloadly** أو **AltStore** (بحساب Apple ID مجاني).
 5. من إعدادات الآيفون: فعّل الوثوق بالتطبيق من **الإعدادات ← عام ← VPN وإدارة الجهاز** (وفعّل **Developer Mode** إذا طُلب منك).
 

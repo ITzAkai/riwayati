@@ -1,4 +1,4 @@
-name: Build My LNReader iOS IPA
+name: Build Riwayati iOS IPA
 
 on:
   push:
@@ -80,11 +80,11 @@ jobs:
         working-directory: ios
         run: |
           short_sha="${GITHUB_SHA::8}"
-          ipa_name="LNReader-r${GITHUB_RUN_NUMBER}-${short_sha}-unsigned.ipa"
+          ipa_name="Riwayati-r${GITHUB_RUN_NUMBER}-${short_sha}-unsigned.ipa"
 
           xcodebuild \
-            -workspace LNReader.xcworkspace \
-            -scheme LNReader \
+            -workspace Riwayati.xcworkspace \
+            -scheme Riwayati \
             -configuration Release \
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
@@ -100,7 +100,7 @@ jobs:
           du -sh "$HOME/Library/Caches/xcode-cas"
 
           mkdir -p build/ipa/Payload
-          cp -R build/Build/Products/Release-iphoneos/LNReader.app build/ipa/Payload/
+          cp -R build/Build/Products/Release-iphoneos/Riwayati.app build/ipa/Payload/
           (cd build/ipa && zip -qry "../$ipa_name" Payload)
           ls -lh "build/$ipa_name"
 
@@ -109,7 +109,7 @@ jobs:
       - name: Upload Unsigned IPA
         uses: actions/upload-artifact@v4
         with:
-          name: LNReader-my-unsigned-ipa
+          name: Riwayati-iOS-unsigned-ipa
           path: ${{ env.IPA_PATH }}
           if-no-files-found: error
           retention-days: 30
