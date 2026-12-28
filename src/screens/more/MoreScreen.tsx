@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { ScrollView } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { getString } from '@i18n/translations';
 
 import { List, SafeAreaView, SwitchItem } from '@components';
@@ -20,6 +20,16 @@ const MoreScreen = ({ navigation }: MoreStackScreenProps) => {
     downloadedOnlyMode = false,
     setLibrarySettings,
   } = useLibrarySettings();
+
+  const cardStyle = [
+    styles.card,
+    {
+      backgroundColor: theme.isDark ? '#141416' : theme.surface,
+      borderColor: theme.isDark
+        ? 'rgba(255, 255, 255, 0.08)'
+        : 'rgba(0, 0, 0, 0.06)',
+    },
+  ];
 
   const enableDownloadedOnlyMode = () =>
     setLibrarySettings({ downloadedOnlyMode: !downloadedOnlyMode });
@@ -46,14 +56,13 @@ const MoreScreen = ({ navigation }: MoreStackScreenProps) => {
 
   return (
     <SafeAreaView excludeTop excludeBottom>
-      <ScrollView>
+      <ScrollView contentContainerStyle={styles.scrollContent}>
         <MoreHeader
-          // status bar is translucent, text could be mess with it
           title={''}
           navigation={navigation}
           theme={theme}
         />
-        <List.Section>
+        <View style={cardStyle}>
           <SwitchItem
             icon="cloud-off-outline"
             label={getString('moreScreen.downloadOnly')}
@@ -62,6 +71,7 @@ const MoreScreen = ({ navigation }: MoreStackScreenProps) => {
             onPress={enableDownloadedOnlyMode}
             theme={theme}
           />
+          <List.Divider theme={theme} />
           <SwitchItem
             icon="glasses"
             label={getString('moreScreen.incognitoMode')}
@@ -70,11 +80,14 @@ const MoreScreen = ({ navigation }: MoreStackScreenProps) => {
             onPress={enableIncognitoMode}
             theme={theme}
           />
-          <List.Divider theme={theme} />
+        </View>
+
+        <View style={cardStyle}>
           <List.Item
             title={'Task Queue'}
             description={taskCount > 0 ? taskCount + ' remaining' : ''}
             icon="progress-download"
+            right="chevron-right"
             onPress={() =>
               navigation.navigate('MoreStack', {
                 screen: 'TaskQueue',
@@ -82,9 +95,11 @@ const MoreScreen = ({ navigation }: MoreStackScreenProps) => {
             }
             theme={theme}
           />
+          <List.Divider theme={theme} />
           <List.Item
             title={getString('common.downloads')}
             icon="folder-download"
+            right="chevron-right"
             onPress={() =>
               navigation.navigate('MoreStack', {
                 screen: 'Downloads',
@@ -92,9 +107,11 @@ const MoreScreen = ({ navigation }: MoreStackScreenProps) => {
             }
             theme={theme}
           />
+          <List.Divider theme={theme} />
           <List.Item
             title={getString('common.categories')}
             icon="label-outline"
+            right="chevron-right"
             onPress={() =>
               navigation.navigate('MoreStack', {
                 screen: 'Categories',
@@ -102,9 +119,11 @@ const MoreScreen = ({ navigation }: MoreStackScreenProps) => {
             }
             theme={theme}
           />
+          <List.Divider theme={theme} />
           <List.Item
             title={getString('statsScreen.title')}
             icon="chart-line"
+            right="chevron-right"
             onPress={() =>
               navigation.navigate('MoreStack', {
                 screen: 'Statistics',
@@ -112,10 +131,13 @@ const MoreScreen = ({ navigation }: MoreStackScreenProps) => {
             }
             theme={theme}
           />
-          <List.Divider theme={theme} />
+        </View>
+
+        <View style={cardStyle}>
           <List.Item
             title={getString('common.settings')}
             icon="cog-outline"
+            right="chevron-right"
             onPress={() =>
               navigation.navigate('MoreStack', {
                 screen: 'SettingsStack',
@@ -126,9 +148,11 @@ const MoreScreen = ({ navigation }: MoreStackScreenProps) => {
             }
             theme={theme}
           />
+          <List.Divider theme={theme} />
           <List.Item
             title={getString('common.about')}
             icon="information-outline"
+            right="chevron-right"
             onPress={() =>
               navigation.navigate('MoreStack', {
                 screen: 'About',
@@ -136,10 +160,23 @@ const MoreScreen = ({ navigation }: MoreStackScreenProps) => {
             }
             theme={theme}
           />
-        </List.Section>
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
 };
 
 export default MoreScreen;
+
+const styles = StyleSheet.create({
+  card: {
+    borderRadius: 18,
+    borderWidth: StyleSheet.hairlineWidth * 2,
+    marginHorizontal: 16,
+    marginBottom: 14,
+    overflow: 'hidden',
+  },
+  scrollContent: {
+    paddingBottom: 24,
+  },
+});

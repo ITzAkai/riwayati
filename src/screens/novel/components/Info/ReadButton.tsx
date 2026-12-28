@@ -51,5 +51,9 @@ const ReadButton = ({
 export default ReadButton;
 
 const styles = StyleSheet.create({
-  margin: { margin: 16 },
+  margin: {
+    borderRadius: 999,
+    margin: 16,
+    minHeight: 48,
+  },
 });

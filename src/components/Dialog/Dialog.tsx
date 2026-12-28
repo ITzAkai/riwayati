@@ -51,8 +51,12 @@ const DialogRoot = ({
   const theme = useTheme();
   const { reduceAppAnimations = false } = useAppSettings();
   const backdropColor = Color(theme.scrim ?? '#000000')
-    .alpha(0.32)
+    .alpha(0.55)
     .string();
+  const dialogBg = theme.isDark ? '#1C1C20' : theme.surface;
+  const dialogBorder = theme.isDark
+    ? 'rgba(255, 255, 255, 0.12)'
+    : 'rgba(0, 0, 0, 0.08)';
 
   return (
     <NativeModal
@@ -91,8 +95,8 @@ const DialogRoot = ({
                 style={[
                   styles.surface,
                   {
-                    backgroundColor:
-                      theme.surfaceContainerHigh ?? theme.surface,
+                    backgroundColor: dialogBg,
+                    borderColor: dialogBorder,
                   },
                   surfaceStyle,
                 ]}
@@ -238,7 +242,8 @@ const styles = StyleSheet.create({
   },
   surface: {
     borderCurve: 'continuous',
-    borderRadius: 28,
+    borderRadius: 24,
+    borderWidth: StyleSheet.hairlineWidth * 2,
     gap: 16,
     maxHeight: '90%',
     maxWidth: 560,

@@ -1,7 +1,6 @@
 import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { IconButton } from 'react-native-paper';
-import color from 'color';
 import Animated, {
   Easing,
   ReduceMotion,
@@ -75,14 +74,18 @@ const ChapterFooter = ({
   };
   const { navigationBarHeight } = useNovelLayout();
 
-  const style = useMemo(
-    () => [
-      {
-        backgroundColor: color(theme.surface).alpha(0.9).string(),
-        paddingBottom: navigationBarHeight,
-      },
-    ],
-    [theme.surface, navigationBarHeight],
+  const glassBg = theme.isDark
+    ? 'rgba(22, 22, 26, 0.90)'
+    : 'rgba(248, 248, 252, 0.94)';
+  const glassBorder = theme.isDark
+    ? 'rgba(255, 255, 255, 0.14)'
+    : 'rgba(0, 0, 0, 0.10)';
+
+  const outerStyle = useMemo(
+    () => ({
+      paddingBottom: Math.max(navigationBarHeight, 12),
+    }),
+    [navigationBarHeight],
   );
 
   const entering = useMemo(
@@ -98,9 +101,14 @@ const ChapterFooter = ({
     <Animated.View
       entering={entering}
       exiting={exiting}
-      style={[styles.footer, style]}
+      style={[styles.footer, outerStyle]}
     >
-      <View style={styles.buttonsContainer}>
+      <View
+        style={[
+          styles.capsule,
+          { backgroundColor: glassBg, borderColor: glassBorder },
+        ]}
+      >
         <Pressable
           android_ripple={rippleConfig}
           style={styles.buttonStyles}
@@ -108,7 +116,7 @@ const ChapterFooter = ({
         >
           <IconButton
             icon="chevron-left"
-            size={26}
+            size={24}
             disabled={!prevChapter}
             iconColor={theme.onSurface}
           />
@@ -120,7 +128,7 @@ const ChapterFooter = ({
         >
           <IconButton
             icon="arrow-collapse-up"
-            size={26}
+            size={22}
             iconColor={theme.onSurface}
           />
         </Pressable>
@@ -131,7 +139,7 @@ const ChapterFooter = ({
         >
           <IconButton
             icon="format-list-bulleted"
-            size={26}
+            size={22}
             iconColor={theme.onSurface}
           />
         </Pressable>
@@ -142,8 +150,8 @@ const ChapterFooter = ({
         >
           <IconButton
             icon="cog-outline"
-            size={26}
-            iconColor={theme.onSurface}
+            size={22}
+            iconColor={theme.primary}
           />
         </Pressable>
         <Pressable
@@ -153,7 +161,7 @@ const ChapterFooter = ({
         >
           <IconButton
             icon="chevron-right"
-            size={26}
+            size={24}
             disabled={!nextChapter}
             iconColor={theme.onSurface}
           />
@@ -170,15 +178,23 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flex: 1,
     justifyContent: 'center',
-    paddingBottom: 4,
-    paddingVertical: 8,
   },
-  buttonsContainer: {
+  capsule: {
+    alignItems: 'center',
+    borderRadius: 999,
+    borderWidth: StyleSheet.hairlineWidth * 2,
     flexDirection: 'row',
+    height: 54,
+    paddingHorizontal: 6,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.35,
+    shadowRadius: 14,
+    elevation: 10,
   },
   footer: {
     bottom: 0,
-    flex: 1,
+    paddingHorizontal: 16,
     position: 'absolute',
     width: '100%',
     zIndex: 1,

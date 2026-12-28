@@ -4,6 +4,16 @@ on:
   push:
     branches: [main, master]
   workflow_dispatch:
+    inputs:
+      runner:
+        description: 'macOS runner pool (switch if one is congested)'
+        required: false
+        default: 'macos-15'
+        type: choice
+        options:
+          - macos-15
+          - macos-26
+          - macos-15-intel
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -20,7 +30,7 @@ env:
 jobs:
   build-ios:
     name: Unsigned IPA
-    runs-on: macos-26
+    runs-on: ${{ inputs.runner || 'macos-15' }}
     timeout-minutes: 90
     env:
       LANG: en_US.UTF-8
@@ -63,13 +73,14 @@ jobs:
             --clean \
             --non-interactive
 
-      # Xcode keys each compile by its content, so a fresh runner reuses
-      # the last build's output instead of compiling every library again
       - name: Read Xcode Version
         id: xcode
-        run: echo "build=$(xcodebuild -version | awk '/Build version/ { print $3 }')" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "build=$(xcodebuild -version | awk '/Build version/ { print $3 }')" >> "$GITHUB_OUTPUT"
+          echo "major=$(xcodebuild -version | awk '/^Xcode / { split($2, a, "."); print a[1] }')" >> "$GITHUB_OUTPUT"
 
-      - name: Cache Compiled Code
+      - name: Cache Compiled Code (Xcode 26+)
+        if: steps.xcode.outputs.major >= '26'
         uses: actions/cache@v6
         with:
           path: ~/Library/Caches/xcode-cas
@@ -80,7 +91,16 @@ jobs:
         working-directory: ios
         run: |
           short_sha="${GITHUB_SHA::8}"
-          ipa_name="Riwayati-r${GITHUB_RUN_NUMBER}-${short_sha}-unsigned.ipa"
+          version="$(node --print "require('../app.json').expo.version")"
+          ipa_name="Riwayati-v${version}-${short_sha}-unsigned.ipa"
+
+          CACHE_ARGS=()
+          if [ "${{ steps.xcode.outputs.major }}" -ge 26 ]; then
+            CACHE_ARGS=(
+              COMPILATION_CACHE_ENABLE_CACHING=YES
+              COMPILATION_CACHE_CAS_PATH="$HOME/Library/Caches/xcode-cas"
+            )
+          fi
 
           xcodebuild \
             -workspace Riwayati.xcworkspace \
@@ -93,11 +113,8 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
-            COMPILATION_CACHE_ENABLE_CACHING=YES \
-            COMPILATION_CACHE_CAS_PATH="$HOME/Library/Caches/xcode-cas" \
+            "${CACHE_ARGS[@]}" \
             build
-
-          du -sh "$HOME/Library/Caches/xcode-cas"
 
           mkdir -p build/ipa/Payload
           cp -R build/Build/Products/Release-iphoneos/Riwayati.app build/ipa/Payload/

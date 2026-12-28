@@ -1,6 +1,5 @@
 import React, { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import color from 'color';
 
 import { Text } from 'react-native-paper';
 import { IconButtonV2, Menu } from '../../../components';
@@ -56,6 +55,13 @@ const ReaderAppbar = ({
   const { statusBarHeight } = useNovelLayout();
   const [menuVisible, setMenuVisible] = useState(false);
 
+  const glassBg = theme.isDark
+    ? 'rgba(22, 22, 26, 0.88)'
+    : 'rgba(248, 248, 252, 0.92)';
+  const glassBorder = theme.isDark
+    ? 'rgba(255, 255, 255, 0.14)'
+    : 'rgba(0, 0, 0, 0.10)';
+
   const runMenuAction = useCallback((action: () => void) => {
     setMenuVisible(false);
     action();
@@ -72,7 +78,7 @@ const ReaderAppbar = ({
       opacity: withTiming(1, { duration: 150 }),
     };
     const initialValues = {
-      originY: -statusBarHeight,
+      originY: -statusBarHeight - 20,
       opacity: 0,
     };
     return {
@@ -83,7 +89,7 @@ const ReaderAppbar = ({
   const exiting = () => {
     'worklet';
     const animations = {
-      originY: withTiming(-statusBarHeight, {
+      originY: withTiming(-statusBarHeight - 20, {
         duration: 250,
         easing: fastOutSlowIn,
         reduceMotion: ReduceMotion.System,
@@ -107,85 +113,106 @@ const ReaderAppbar = ({
       style={[
         styles.container,
         {
-          paddingTop: statusBarHeight,
-          backgroundColor: color(theme.surface).alpha(0.9).string(),
+          paddingTop: statusBarHeight + 8,
         },
       ]}
     >
       <View style={styles.appbar}>
-        <IconButtonV2
-          name="arrow-left"
-          onPress={goBack}
-          color={theme.onSurface}
-          size={26}
-          theme={theme}
-        />
-        <View style={styles.content}>
+        <View
+          style={[
+            styles.circlePill,
+            { backgroundColor: glassBg, borderColor: glassBorder },
+          ]}
+        >
+          <IconButtonV2
+            name="chevron-left"
+            onPress={goBack}
+            color={theme.onSurface}
+            size={26}
+            padding={8}
+            theme={theme}
+          />
+        </View>
+        <View
+          style={[
+            styles.centerPill,
+            { backgroundColor: glassBg, borderColor: glassBorder },
+          ]}
+        >
           <Text
-            style={[styles.title, { color: theme.onSurface }]}
-            numberOfLines={1}
-          >
-            {novel.name}
-          </Text>
-          <Text
-            style={[styles.subtitle, { color: theme.onSurfaceVariant }]}
+            style={[styles.subtitle, { color: theme.onSurface }]}
             numberOfLines={1}
           >
             {chapter.name}
           </Text>
-        </View>
-        <IconButtonV2
-          name={searchVisible ? 'close' : 'magnify'}
-          size={24}
-          padding={12}
-          onPress={() => setSearchVisible(current => !current)}
-          color={searchVisible ? theme.primary : theme.onSurface}
-          theme={theme}
-        />
-        <IconButtonV2
-          name={bookmarked ? 'bookmark' : 'bookmark-outline'}
-          size={24}
-          padding={12}
-          onPress={() => {
-            bookmarkChapter(chapter.id).then(() => setBookmarked(!bookmarked));
-          }}
-          color={bookmarked ? theme.primary : theme.onSurface}
-          theme={theme}
-        />
-        {!novel.isLocal ? (
-          <Menu
-            visible={menuVisible}
-            onDismiss={() => setMenuVisible(false)}
-            anchor={
-              <IconButtonV2
-                accessibilityLabel={getString('common.moreOptions')}
-                name="dots-vertical"
-                size={24}
-                padding={12}
-                onPress={() => setMenuVisible(true)}
-                color={theme.onSurface}
-                theme={theme}
-              />
-            }
+          <Text
+            style={[styles.title, { color: theme.onSurfaceVariant }]}
+            numberOfLines={1}
           >
-            <Menu.Item
-              title={getString('webview.refresh')}
-              onPress={() => runMenuAction(refetch)}
-            />
-            <Menu.Item
-              title={getString('webview.openInWebView')}
-              onPress={() => runMenuAction(openInWebView)}
-            />
-            <Menu.Item
-              title={getString('webview.openInBrowser')}
-              onPress={() => runMenuAction(openInBrowser)}
-            />
-            <Menu.Item
-              title={getString('webview.share')}
-              onPress={() => runMenuAction(shareChapter)}
-            />
-          </Menu>
-        ) : null}
+            {novel.name}
+          </Text>
+        </View>
+        <View
+          style={[
+            styles.actionGroupPill,
+            { backgroundColor: glassBg, borderColor: glassBorder },
+          ]}
+        >
+          <IconButtonV2
+            name={searchVisible ? 'close' : 'magnify'}
+            size={22}
+            padding={8}
+            onPress={() => setSearchVisible(current => !current)}
+            color={searchVisible ? theme.primary : theme.onSurface}
+            theme={theme}
+          />
+          <IconButtonV2
+            name={bookmarked ? 'bookmark' : 'bookmark-outline'}
+            size={22}
+            padding={8}
+            onPress={() => {
+              bookmarkChapter(chapter.id).then(() =>
+                setBookmarked(!bookmarked),
+              );
+            }}
+            color={bookmarked ? theme.primary : theme.onSurface}
+            theme={theme}
+          />
+          {!novel.isLocal ? (
+            <Menu
+              visible={menuVisible}
+              onDismiss={() => setMenuVisible(false)}
+              anchor={
+                <IconButtonV2
+                  accessibilityLabel={getString('common.moreOptions')}
+                  name="dots-horizontal"
+                  size={22}
+                  padding={8}
+                  onPress={() => setMenuVisible(true)}
+                  color={theme.onSurface}
+                  theme={theme}
+                />
+              }
+            >
+              <Menu.Item
+                title={getString('webview.refresh')}
+                onPress={() => runMenuAction(refetch)}
+              />
+              <Menu.Item
+                title={getString('webview.openInWebView')}
+                onPress={() => runMenuAction(openInWebView)}
+              />
+              <Menu.Item
+                title={getString('webview.openInBrowser')}
+                onPress={() => runMenuAction(openInBrowser)}
+              />
+              <Menu.Item
+                title={getString('webview.share')}
+                onPress={() => runMenuAction(shareChapter)}
+              />
+            </Menu>
+          ) : null}
+        </View>
       </View>
       {searchVisible ? (
         <ReaderSearchbar
@@ -204,31 +231,52 @@ const ReaderAppbar = ({
 export default ReaderAppbar;
 
 const styles = StyleSheet.create({
+  actionGroupPill: {
+    alignItems: 'center',
+    borderRadius: 999,
+    borderWidth: StyleSheet.hairlineWidth * 2,
+    flexDirection: 'row',
+    height: 44,
+    paddingHorizontal: 2,
+  },
   appbar: {
     alignItems: 'center',
     flexDirection: 'row',
-    minHeight: 64,
-    paddingHorizontal: 4,
+    gap: 8,
+    minHeight: 52,
+    paddingHorizontal: 12,
+  },
+  centerPill: {
+    alignItems: 'center',
+    borderRadius: 999,
+    borderWidth: StyleSheet.hairlineWidth * 2,
+    flex: 1,
+    justifyContent: 'center',
+    height: 44,
+    paddingHorizontal: 14,
+  },
+  circlePill: {
+    alignItems: 'center',
+    borderRadius: 22,
+    borderWidth: StyleSheet.hairlineWidth * 2,
+    height: 44,
+    justifyContent: 'center',
+    width: 44,
   },
   container: {
-    flex: 1,
     paddingBottom: 8,
     position: 'absolute',
     top: 0,
     width: '100%',
     zIndex: 1,
   },
-  content: {
-    flex: 1,
-    justifyContent: 'center',
-    paddingHorizontal: 8,
-  },
   subtitle: {
-    fontSize: 16,
-    lineHeight: 20,
+    fontSize: 13,
+    fontWeight: '600',
+    lineHeight: 16,
   },
   title: {
-    fontSize: 20,
-    lineHeight: 24,
+    fontSize: 11,
+    lineHeight: 14,
   },
 });
