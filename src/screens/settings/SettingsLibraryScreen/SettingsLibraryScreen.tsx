@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Icon from '@react-native-vector-icons/material-design-icons';
 
 import { Appbar, List, SafeAreaView } from '@components';
 import { useBoolean } from '@hooks';
@@ -276,14 +277,44 @@ const SettingsLibraryScreen = ({ navigation }: LibrarySettingsScreenProps) => {
             onPress={displayModal.setTrue}
             theme={theme}
           />
-          <List.Item
-            title={getString('generalSettingsScreen.itemsPerRowLibrary')}
-            description={`${novelsPerRow} ${getString(
-              'generalSettingsScreen.itemsPerRow',
-            )}`}
-            onPress={gridSizeModal.setTrue}
-            theme={theme}
-          />
+          <View style={styles.stepperRow}>
+            <Text style={[styles.stepperLabel, { color: theme.onSurface }]}>
+              {getString('generalSettingsScreen.itemsPerRowLibrary')}
+            </Text>
+            <View style={styles.stepperControls}>
+              <Pressable
+                accessibilityLabel="Decrease items per row"
+                onPress={() =>
+                  setLibrarySettings({
+                    novelsPerRow: Math.max(1, novelsPerRow - 1),
+                  })
+                }
+                style={[
+                  styles.stepperBtn,
+                  { backgroundColor: theme.primary },
+                ]}
+              >
+                <Icon name="minus" size={16} color={theme.onPrimary} />
+              </Pressable>
+              <Text style={[styles.stepperValue, { color: theme.onSurface }]}>
+                {novelsPerRow}
+              </Text>
+              <Pressable
+                accessibilityLabel="Increase items per row"
+                onPress={() =>
+                  setLibrarySettings({
+                    novelsPerRow: Math.min(6, novelsPerRow + 1),
+                  })
+                }
+                style={[
+                  styles.stepperBtn,
+                  { backgroundColor: theme.primary },
+                ]}
+              >
+                <Icon name="plus" size={16} color={theme.onPrimary} />
+              </Pressable>
+            </View>
+          </View>
           <List.Item
             title={getString('generalSettingsScreen.novelBadges')}
             description={badgeDescription}
@@ -480,5 +511,34 @@ export default SettingsLibraryScreen;
 const styles = StyleSheet.create({
   paddingBottom: {
     paddingBottom: 24,
+  },
+  stepperBtn: {
+    alignItems: 'center',
+    borderRadius: 999,
+    height: 28,
+    justifyContent: 'center',
+    width: 28,
+  },
+  stepperControls: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 12,
+  },
+  stepperLabel: {
+    flex: 1,
+    fontSize: 16,
+  },
+  stepperRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    minHeight: 56,
+    paddingHorizontal: 16,
+  },
+  stepperValue: {
+    fontSize: 15,
+    fontWeight: '700',
+    minWidth: 16,
+    textAlign: 'center',
   },
 });

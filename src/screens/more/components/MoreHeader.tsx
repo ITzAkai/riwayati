@@ -1,6 +1,6 @@
-import { Image, StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 
-import { Appbar, List } from '@components';
+import { Appbar } from '@components';
 import { AboutScreenProps, MoreStackScreenProps } from '@navigators/types';
 import { ThemeColors } from '@theme/types';
 
@@ -26,30 +26,45 @@ export const MoreHeader = ({
       mode="small"
       theme={theme}
     />
-    <View style={styles.overflow}>
-      <View style={[styles.logoContainer, { backgroundColor: theme.surface }]}>
-        <Image
-          source={require('../../../../assets/logo.png')}
-          style={[styles.logo, { tintColor: theme.onSurface }]}
-        />
-      </View>
+    <View style={[styles.logoContainer, { backgroundColor: theme.background }]}>
+      <Image
+        source={require('../../../../assets/native/riwayati_icon.png')}
+        style={[
+          styles.logo,
+          {
+            borderColor: theme.isDark
+              ? 'rgba(255, 255, 255, 0.14)'
+              : 'rgba(0, 0, 0, 0.08)',
+          },
+        ]}
+      />
+      <Text style={[styles.appName, { color: theme.onSurface }]}>Riwayati</Text>
+      <Text style={[styles.arabicName, { color: theme.primary }]}>رواياتي</Text>
     </View>
-    <List.Divider theme={theme} />
   </>
 );
 
 const styles = StyleSheet.create({
+  appName: {
+    fontSize: 22,
+    fontWeight: '700',
+    letterSpacing: -0.3,
+    marginTop: 12,
+  },
+  arabicName: {
+    fontSize: 14,
+    fontWeight: '600',
+    marginTop: 2,
+  },
   logo: {
-    height: 90,
-    width: 90,
+    borderRadius: 22,
+    borderWidth: StyleSheet.hairlineWidth * 2,
+    height: 86,
+    width: 86,
   },
   logoContainer: {
     alignItems: 'center',
-    paddingBottom: 24,
+    paddingBottom: 20,
     paddingTop: 4,
-  },
-  overflow: {
-    overflow: 'hidden',
-    paddingBottom: 4,
   },
 });

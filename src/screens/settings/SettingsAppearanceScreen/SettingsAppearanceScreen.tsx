@@ -49,6 +49,7 @@ const AppearanceSettings = ({ navigation }: AppearanceSettingsScreenProps) => {
     showHistoryTab,
     showUpdatesTab,
     showLabelsInNav,
+    liquidGlass = true,
     hideBackdrop,
     useFabForContinueReading,
     dateFormat = 'default',
@@ -252,6 +253,13 @@ const AppearanceSettings = ({ navigation }: AppearanceSettingsScreenProps) => {
               ))}
             </ScrollView>
           </View>
+          <SettingSwitch
+            label="Liquid glass"
+            description="Floating frosted glass bars and pills"
+            value={liquidGlass}
+            onPress={() => setAppSettings({ liquidGlass: !liquidGlass })}
+            theme={theme}
+          />
           {theme.isDark ? (
             <SettingSwitch
               label={getString('appearanceScreen.pureBlackDarkMode')}

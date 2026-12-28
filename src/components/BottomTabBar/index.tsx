@@ -27,7 +27,8 @@ function CustomBottomTabBar({
   showLabelsInNav,
   renderIcon,
 }: CustomBottomTabBarProps) {
-  const { reduceAppAnimations = false } = useAppSettings();
+  const { reduceAppAnimations = false, liquidGlass = true } =
+    useAppSettings();
   const glassBg = theme.isDark
     ? 'rgba(22, 22, 26, 0.90)'
     : 'rgba(248, 248, 252, 0.94)';
@@ -44,20 +45,22 @@ function CustomBottomTabBar({
   return (
     <View
       style={[
-        styles.outerWrapper,
+        liquidGlass ? styles.outerWrapper : styles.classicWrapper,
         {
-          backgroundColor: theme.background,
+          backgroundColor: liquidGlass
+            ? theme.background
+            : theme.surface2 || theme.surface,
           paddingBottom: Math.max(insets?.bottom || 0, 10),
         },
       ]}
     >
       <View
         style={[
-          styles.capsule,
+          liquidGlass ? styles.capsule : styles.classicBar,
           showLabelsInNav ? styles.capsuleWithLabels : null,
           {
-            backgroundColor: glassBg,
-            borderColor: glassBorder,
+            backgroundColor: liquidGlass ? glassBg : 'transparent',
+            borderColor: liquidGlass ? glassBorder : 'transparent',
           },
         ]}
       >
@@ -156,6 +159,15 @@ export default CustomBottomTabBar;
 export type { CustomBottomTabBarProps };
 
 const styles = StyleSheet.create({
+  classicBar: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    height: 60,
+    paddingHorizontal: 6,
+  },
+  classicWrapper: {
+    paddingTop: 6,
+  },
   outerWrapper: {
     paddingHorizontal: 14,
     paddingTop: 6,
