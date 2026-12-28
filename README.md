@@ -9,8 +9,7 @@
 ![Build](https://img.shields.io/badge/build-unsigned%20IPA%20(no%20Mac)-111827?style=flat-square&logo=githubactions&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/license-MIT-34D399?style=flat-square)](LICENSE)
 
-**Riwayati (`رواياتي`) — a dedicated iOS light novel reader with Arabic TTS, custom open-book identity, and automated unsigned `.ipa` builds on GitHub Actions.**<br />
-Maintained by **[ITzAkai](https://github.com/ITzAkai)** — no Mac, no Xcode, and no paid Apple Developer account required.
+**Riwayati (`رواياتي`) — a dedicated iOS light novel reader with Arabic TTS, custom open-book identity, and automated unsigned `.ipa` builds on GitHub Actions.**
 
 [Download Latest IPA](https://github.com/ITzAkai/lnreader-ios/actions/workflows/build-my-ios-ipa.yml) · [Features](#-whats-inside) · [Install on iPhone](#-install-on-iphone) · [العربية](#-النسخة-العربية)
 
