@@ -15,6 +15,7 @@ import { useNovelLayout } from '@screens/novel/NovelContext';
 import ReaderSearchbar from './ReaderSearchbar';
 import { ReaderSearchResult } from '../types';
 import { getString } from '@i18n/translations';
+import { LiquidGlassBackground } from '../../../../modules/native-glass';
 
 interface ReaderAppbarProps {
   theme: ThemeColors;
@@ -118,12 +119,8 @@ const ReaderAppbar = ({
       ]}
     >
       <View style={styles.appbar}>
-        <View
-          style={[
-            styles.circlePill,
-            { backgroundColor: glassBg, borderColor: glassBorder },
-          ]}
-        >
+        <View style={[styles.circlePill, { borderColor: glassBorder }]}>
+          <LiquidGlassBackground cornerRadius={22} isDark={theme.isDark} interactive={true} />
           <IconButtonV2
             name="chevron-left"
             onPress={goBack}
@@ -133,12 +130,8 @@ const ReaderAppbar = ({
             theme={theme}
           />
         </View>
-        <View
-          style={[
-            styles.centerPill,
-            { backgroundColor: glassBg, borderColor: glassBorder },
-          ]}
-        >
+        <View style={[styles.centerPill, { borderColor: glassBorder }]}>
+          <LiquidGlassBackground cornerRadius={22} isDark={theme.isDark} interactive={false} />
           <Text
             style={[styles.subtitle, { color: theme.onSurface }]}
             numberOfLines={1}
@@ -152,12 +145,8 @@ const ReaderAppbar = ({
             {novel.name}
           </Text>
         </View>
-        <View
-          style={[
-            styles.actionGroupPill,
-            { backgroundColor: glassBg, borderColor: glassBorder },
-          ]}
-        >
+        <View style={[styles.actionGroupPill, { borderColor: glassBorder }]}>
+          <LiquidGlassBackground cornerRadius={22} isDark={theme.isDark} interactive={true} />
           <IconButtonV2
             name={searchVisible ? 'close' : 'magnify'}
             size={22}
@@ -234,9 +223,10 @@ const styles = StyleSheet.create({
   actionGroupPill: {
     alignItems: 'center',
     borderRadius: 999,
-    borderWidth: StyleSheet.hairlineWidth * 2,
+    borderWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
     height: 44,
+    overflow: 'hidden',
     paddingHorizontal: 2,
   },
   appbar: {
@@ -249,18 +239,20 @@ const styles = StyleSheet.create({
   centerPill: {
     alignItems: 'center',
     borderRadius: 999,
-    borderWidth: StyleSheet.hairlineWidth * 2,
+    borderWidth: StyleSheet.hairlineWidth,
     flex: 1,
     justifyContent: 'center',
     height: 44,
+    overflow: 'hidden',
     paddingHorizontal: 14,
   },
   circlePill: {
     alignItems: 'center',
     borderRadius: 22,
-    borderWidth: StyleSheet.hairlineWidth * 2,
+    borderWidth: StyleSheet.hairlineWidth,
     height: 44,
     justifyContent: 'center',
+    overflow: 'hidden',
     width: 44,
   },
   container: {

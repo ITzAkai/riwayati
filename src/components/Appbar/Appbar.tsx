@@ -3,6 +3,7 @@ import { Pressable, StatusBar, StyleSheet, View } from 'react-native';
 import { Appbar as PaperAppbar } from 'react-native-paper';
 import Icon from '@react-native-vector-icons/material-design-icons';
 import { ThemeColors } from '../../theme/types';
+import { LiquidGlassBackground } from '../../../modules/native-glass';
 
 interface AppbarProps {
   title: string;
@@ -41,12 +42,16 @@ const Appbar: React.FC<AppbarProps> = ({
             style={({ pressed }) => [
               styles.backCircle,
               {
-                backgroundColor: glassFill,
                 borderColor: glassBorder,
                 opacity: pressed ? 0.65 : 1,
               },
             ]}
           >
+            <LiquidGlassBackground
+              cornerRadius={20}
+              isDark={theme.isDark}
+              interactive={true}
+            />
             <Icon name="chevron-left" size={26} color={theme.onSurface} />
           </Pressable>
         </View>
@@ -78,7 +83,8 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    borderWidth: StyleSheet.hairlineWidth * 2,
+    borderWidth: StyleSheet.hairlineWidth,
+    overflow: 'hidden',
     justifyContent: 'center',
     alignItems: 'center',
   },

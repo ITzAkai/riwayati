@@ -11,6 +11,7 @@ import { ThemeColors } from '../../theme/types';
 import Menu from '../Menu';
 import { MaterialDesignIconName } from '@type/icon';
 import { getString } from '@i18n/translations';
+import { LiquidGlassBackground } from '../../../modules/native-glass';
 
 export interface RightIcon {
   accessibilityLabel?: string;
@@ -68,11 +69,15 @@ const Searchbar: React.FC<SearcbarProps> = ({
       style={[
         styles.searchbarContainer,
         {
-          backgroundColor: glassBg,
           borderColor: glassBorder,
         },
       ]}
     >
+      <LiquidGlassBackground
+        cornerRadius={24}
+        isDark={theme.isDark}
+        interactive={true}
+      />
       <IconButtonV2
         accessibilityLabel={
           handleBackAction
@@ -168,12 +173,13 @@ const styles = StyleSheet.create({
   searchbarContainer: {
     alignItems: 'center',
     borderRadius: 999,
-    borderWidth: StyleSheet.hairlineWidth * 2,
+    borderWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
     marginBottom: 10,
     marginHorizontal: 16,
     marginTop: 8,
     minHeight: 48,
+    overflow: 'hidden',
     paddingHorizontal: 6,
     zIndex: 1,
   },

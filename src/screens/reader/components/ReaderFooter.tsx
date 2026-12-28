@@ -9,6 +9,7 @@ import Animated, {
 import { useChapterContext } from '../ChapterContext';
 import { useTheme } from '@hooks/persisted';
 import { useNovelLayout } from '@screens/novel/NovelContext';
+import { LiquidGlassBackground } from '../../../../modules/native-glass';
 
 interface ChapterFooterProps {
   openReaderSheet: () => void;
@@ -103,12 +104,12 @@ const ChapterFooter = ({
       exiting={exiting}
       style={[styles.footer, outerStyle]}
     >
-      <View
-        style={[
-          styles.capsule,
-          { backgroundColor: glassBg, borderColor: glassBorder },
-        ]}
-      >
+      <View style={[styles.capsule, { borderColor: glassBorder }]}>
+        <LiquidGlassBackground
+          cornerRadius={27}
+          isDark={theme.isDark}
+          interactive={true}
+        />
         <Pressable
           android_ripple={rippleConfig}
           style={styles.buttonStyles}
@@ -182,9 +183,10 @@ const styles = StyleSheet.create({
   capsule: {
     alignItems: 'center',
     borderRadius: 999,
-    borderWidth: StyleSheet.hairlineWidth * 2,
+    borderWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
     height: 54,
+    overflow: 'hidden',
     paddingHorizontal: 6,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 6 },

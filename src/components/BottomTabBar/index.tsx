@@ -5,6 +5,7 @@ import { Badge, Text } from 'react-native-paper';
 import { ThemeColors } from '@theme/types';
 import Animated from 'react-native-reanimated';
 import { useAppSettings } from '@hooks/persisted/useSettings';
+import { LiquidGlassBackground } from '../../../modules/native-glass';
 
 interface CustomBottomTabBarProps extends BottomTabBarProps {
   theme: ThemeColors;
@@ -60,11 +61,18 @@ function CustomBottomTabBar({
           liquidGlass ? styles.capsule : styles.classicBar,
           showLabelsInNav ? styles.capsuleWithLabels : null,
           {
-            backgroundColor: liquidGlass ? glassBg : 'transparent',
+            backgroundColor: 'transparent',
             borderColor: liquidGlass ? glassBorder : 'transparent',
           },
         ]}
       >
+        {liquidGlass ? (
+          <LiquidGlassBackground
+            cornerRadius={34}
+            isDark={theme.isDark}
+            interactive={true}
+          />
+        ) : null}
         {state.routes.map((route, index) => {
           const { options } = descriptors[route.key];
           const label =
@@ -185,7 +193,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderRadius: 34,
-    borderWidth: StyleSheet.hairlineWidth * 2,
+    borderWidth: StyleSheet.hairlineWidth,
+    overflow: 'hidden',
     paddingHorizontal: 6,
     paddingVertical: 5,
     height: 60,
