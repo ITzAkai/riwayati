@@ -64,7 +64,7 @@ const MoreStack = () => {
   return (
     <Stack.Navigator
       screenOptions={{
-        animation: 'none',
+        animation: 'slide_from_right',
         contentStyle: { backgroundColor: theme.background },
         headerShown: false,
       }}

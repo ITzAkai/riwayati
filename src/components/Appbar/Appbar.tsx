@@ -27,11 +27,13 @@ const Appbar: React.FC<AppbarProps> = ({
     ? 'rgba(255, 255, 255, 0.14)'
     : 'rgba(0, 0, 0, 0.08)';
 
+  const effectiveMode = handleGoBack && mode === 'large' ? 'small' : mode;
+
   return (
     <PaperAppbar.Header
       style={[styles.header, { backgroundColor: theme.background }]}
       statusBarHeight={StatusBar.currentHeight ?? undefined}
-      mode={mode}
+      mode={effectiveMode}
     >
       {handleGoBack && (
         <View style={styles.backWrapper}>
@@ -60,7 +62,7 @@ const Appbar: React.FC<AppbarProps> = ({
         title={title}
         titleStyle={[
           styles.title,
-          mode === 'large' ? styles.largeTitle : null,
+          effectiveMode === 'large' ? styles.largeTitle : null,
           { color: theme.onSurface },
         ]}
       />

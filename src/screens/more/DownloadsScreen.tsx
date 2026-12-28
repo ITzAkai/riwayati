@@ -198,6 +198,7 @@ const Downloads = ({ navigation }: DownloadsScreenProps) => {
             <EmptyView
               icon="(˘･_･˘)"
               description={getString('downloadScreen.noDownloads')}
+              theme={theme}
             />
           }
         />
