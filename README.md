@@ -1,73 +1,54 @@
-<p align="center">
-  <a href="https://lnreader.app">
-    <img src="./.github/readme-images/icon_new.png" align="center" width="128" />
-  </a>
-</p>
-
-<h1 align="center">LNReader</h1>
-
-<p align="center">
-  LNReader is a free and open source light novel reader for Android, inspired by Tachiyomi.
-</p>
-
 <div align="center">
-  <a href="https://discord.gg/QdcWN4MD63">
-    <img alt="Discord Chat" src="https://img.shields.io/discord/835746409357246465.svg?logo=discord&logoColor=white&logoWidth=20&labelColor=5865F2&color=4752C4&label=discord&style=flat">
-  </a>
-  <a href="https://github.com/lnreader/lnreader/releases">
-    <img alt="GitHub Downloads" src="https://img.shields.io/github/downloads/lnreader/lnreader/total?label=downloads&labelColor=27303D&color=0D1117&logo=github&logoColor=FFFFFF&style=flat">
-  </a>
+
+# LNReader iOS
+
+**Light novel reader for iOS with Arabic TTS (System, Google WaveNet, & self-hosted SILMA) â€” built automatically as an unsigned `.ipa` via GitHub Actions. No Mac required.**
+
+[![Build iOS IPA](https://github.com/ITzAkai/lnreader-ios/actions/workflows/build-my-ios-ipa.yml/badge.svg)](https://github.com/ITzAkai/lnreader-ios/actions/workflows/build-my-ios-ipa.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Platform: iOS](https://img.shields.io/badge/platform-iOS-lightgrey.svg)](#install-on-iphone)
+
 </div>
 
-<div align="center">
-  <img alt="GitHub Actions Workflow Status" src="https://img.shields.io/github/actions/workflow/status/lnreader/lnreader/build.yml?labelColor=27303D&style=flat">
-  <a href="https://github.com/lnreader/lnreader/blob/main/LICENSE">
-    <img alt="GitHub" src="https://img.shields.io/github/license/lnreader/lnreader?labelColor=27303D&color=1a73e8&style=flat">
-  </a>
-  <a title="Crowdin" target="_blank" href="https://crowdin.com/project/lnreader">
-    <img src="https://badges.crowdin.net/lnreader/localized.svg">
-  </a>
-</div>
+---
 
-<h2 align="center">Download</h2>
+## Overview
 
-<p align="center">
-  <a href="https://github.com/lnreader/lnreader/releases/latest">
-    <img alt="GitHub release (latest by date)" src="https://img.shields.io/github/v/release/lnreader/lnreader?label=Stable&labelColor=0d7377&color=084c4e&style=flat">
-  </a>
-  <a href="https://github.com/lnreader/lnreader/actions/workflows/build.yml">
-    <img alt="Build Preview" src="https://github.com/lnreader/lnreader/actions/workflows/build.yml/badge.svg">
-  </a>
-</p>
+**LNReader iOS** is maintained by **[ITzAkai](https://github.com/ITzAkai)** and focused on bringing a full, reliable **LNReader** experience to **iPhone and iPad** â€” with dedicated iOS fixes, Arabic text-to-speech engines, and automated cloud `.ipa` builds via GitHub Actions (`macos-26`).
 
-<p align="center">
-  Get the app from our <a href="https://github.com/lnreader/lnreader/releases">releases page</a>.
-</p>
+### What's New & Changed for iOS
+- **Arabic TTS (3 options):**
+  - **Self-hosted SILMA** â€” read Arabic chapters using SILMA running on your own computer.
+  - **Google WaveNet voices** â€” natural Arabic chapter narration via WaveNet.
+  - **Automatic Arabic voice selection** â€” reads Arabic chapters using an Arabic iOS voice.
+- **iOS Fixes:**
+  - **Native iOS SQLite path** (`src/database/db.ts`) â€” uses the default iOS SQLite directory instead of the Android-only `../files/SQLite` path, with proper async error handling during startup.
+  - **Google Drive sign-in on iOS** (`plugins/withGoogleIosSignIn.js`).
+  - **Image saving & blank startup screen fixes** (`src/utils/saveImage.ts`, `src/utils/splashScreen.ts`).
+- **Faster Cloud `.ipa` Builds:**
+  - Standalone workflow (`.github/workflows/build-my-ios-ipa.yml`) with **Xcode compilation caching** between builds.
 
-<p align="center">
-  <em>Android 7.0 or higher.</em>
-</p>
+---
 
-<h2 align="center">Screenshots</h2>
+## Install on iPhone
 
-<p align="center">
-  <img src="./.github/readme-images/screenshots.png" align="center" />
-</p>
+1. Open the **[Actions](https://github.com/ITzAkai/lnreader-ios/actions/workflows/build-my-ios-ipa.yml)** tab.
+2. Open the latest green **`Build My LNReader iOS IPA`** run.
+3. Scroll down to **Artifacts** and download **`LNReader-my-unsigned-ipa`**.
+4. Unzip the file to get **`LNReader-...-unsigned.ipa`**.
+5. Install it onto your iPhone using **Sideloadly** or **AltStore** (free Apple ID â€” no paid Developer account needed).
+6. On your iPhone, trust the developer profile under **Settings â†’ General â†’ VPN & Device Management** and enable **Developer Mode** if prompted.
 
-## Plugins
+---
 
-LNReader does not have any affiliation with the content providers available.
+## Trigger a New Build
 
-Plugin requests should be created at [lnreader-plugins](https://github.com/lnreader/lnreader-plugins).
+- Push any commit to `main`, **or**
+- Go to **Actions â†’ Build My LNReader iOS IPA â†’ Run workflow**.
 
-## Translation
+---
 
-Help translate LNReader into your language on [Crowdin](https://crowdin.com/project/lnreader).
+## Credits & License
 
-## Building & Contributing
-
-See [CONTRIBUTING.md](./CONTRIBUTING.md)
-
-## License
-
-[MIT](https://github.com/lnreader/lnreader/blob/main/LICENSE)
+- Built on top of **[lnreader/lnreader](https://github.com/lnreader/lnreader)** by Rajarshee Chatterjee and contributors.
+- Released under the **[MIT License](LICENSE)**.
