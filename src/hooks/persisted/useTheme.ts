@@ -21,7 +21,11 @@ import { overlay } from 'react-native-paper';
 import Color from 'color';
 
 import { ThemeColors } from '@theme/types';
-import { darkThemes, lightThemes } from '@theme/md3';
+import {
+  darkThemes,
+  lightThemes,
+  RIWAYATI_GLASS_THEME_ID,
+} from '@theme/md3';
 import { normalizeThemeSeed, supportsCustomThemeColor } from '@theme/custom';
 import {
   DYNAMIC_THEME_ID,
@@ -85,7 +89,11 @@ const findThemeById = (
     theme = themeList.find(t => t.id === id);
   }
 
-  return theme ?? themeList[0];
+  return (
+    theme ??
+    themeList.find(t => t.id === RIWAYATI_GLASS_THEME_ID) ??
+    themeList[0]
+  );
 };
 
 // transforms legacy theme IDs to new IDs
@@ -145,8 +153,8 @@ const ThemeContext = createContext<ThemeColors | null>(null);
 
 export const ThemeProvider = ({ children }: PropsWithChildren) => {
   const [themeId] = useMMKVNumber('APP_THEME_ID');
-  const [themeMode = 'system'] = useMMKVString('THEME_MODE');
-  const [isAmoledBlack = false] = useMMKVBoolean('AMOLED_BLACK');
+  const [themeMode = 'dark'] = useMMKVString('THEME_MODE');
+  const [isAmoledBlack = true] = useMMKVBoolean('AMOLED_BLACK');
   const [savedThemeColor] = useMMKVString('CUSTOM_ACCENT_COLOR');
   const themeSeed = normalizeThemeSeed(savedThemeColor);
   const customTheme = useMemo(

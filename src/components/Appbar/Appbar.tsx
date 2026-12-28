@@ -1,7 +1,7 @@
 import React from 'react';
-import { StatusBar } from 'react-native';
-
+import { Pressable, StatusBar, StyleSheet, View } from 'react-native';
 import { Appbar as PaperAppbar } from 'react-native-paper';
+import Icon from '@react-native-vector-icons/material-design-icons';
 import { ThemeColors } from '../../theme/types';
 
 interface AppbarProps {
@@ -18,24 +18,75 @@ const Appbar: React.FC<AppbarProps> = ({
   theme,
   mode = 'large',
   children,
-}) => (
-  <PaperAppbar.Header
-    style={{ backgroundColor: theme.surface }}
-    statusBarHeight={StatusBar.currentHeight ?? undefined}
-    mode={mode}
-  >
-    {handleGoBack && (
-      <PaperAppbar.BackAction
-        onPress={handleGoBack}
-        iconColor={theme.onSurface}
+}) => {
+  const glassFill = theme.isDark
+    ? 'rgba(255, 255, 255, 0.08)'
+    : 'rgba(0, 0, 0, 0.06)';
+  const glassBorder = theme.isDark
+    ? 'rgba(255, 255, 255, 0.14)'
+    : 'rgba(0, 0, 0, 0.08)';
+
+  return (
+    <PaperAppbar.Header
+      style={[styles.header, { backgroundColor: theme.background }]}
+      statusBarHeight={StatusBar.currentHeight ?? undefined}
+      mode={mode}
+    >
+      {handleGoBack && (
+        <View style={styles.backWrapper}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Back"
+            onPress={handleGoBack}
+            style={({ pressed }) => [
+              styles.backCircle,
+              {
+                backgroundColor: glassFill,
+                borderColor: glassBorder,
+                opacity: pressed ? 0.65 : 1,
+              },
+            ]}
+          >
+            <Icon name="chevron-left" size={26} color={theme.onSurface} />
+          </Pressable>
+        </View>
+      )}
+      <PaperAppbar.Content
+        title={title}
+        titleStyle={[
+          styles.title,
+          mode === 'large' ? styles.largeTitle : null,
+          { color: theme.onSurface },
+        ]}
       />
-    )}
-    <PaperAppbar.Content
-      title={title}
-      titleStyle={{ color: theme.onSurface }}
-    />
-    {children}
-  </PaperAppbar.Header>
-);
+      {children}
+    </PaperAppbar.Header>
+  );
+};
 
 export default Appbar;
+
+const styles = StyleSheet.create({
+  header: {
+    elevation: 0,
+  },
+  backWrapper: {
+    marginLeft: 12,
+    marginRight: 4,
+  },
+  backCircle: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    borderWidth: StyleSheet.hairlineWidth * 2,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  title: {
+    fontWeight: '700',
+    letterSpacing: -0.3,
+  },
+  largeTitle: {
+    fontSize: 30,
+  },
+});

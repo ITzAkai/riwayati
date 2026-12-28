@@ -164,7 +164,8 @@ const styles = StyleSheet.create({
     width: 24,
   },
   divider: {
-    height: 1,
+    height: StyleSheet.hairlineWidth,
+    marginHorizontal: 16,
   },
   infoCtn: {
     paddingHorizontal: 16,
@@ -182,13 +183,15 @@ const styles = StyleSheet.create({
   oneLineItem: {
     minHeight: 56,
   },
-  // Matches the MD3 list subheader that react-native-paper rendered.
+  // Matches iOS Liquid Glass grouped section headers.
   subHeader: {
-    fontSize: 14,
-    letterSpacing: 0.25,
-    lineHeight: 20,
-    paddingHorizontal: 16,
-    paddingVertical: 13,
+    fontSize: 13,
+    fontWeight: '600',
+    letterSpacing: 0.2,
+    lineHeight: 18,
+    paddingHorizontal: 20,
+    paddingTop: 18,
+    paddingBottom: 8,
   },
   twoLineItem: {
     minHeight: 72,

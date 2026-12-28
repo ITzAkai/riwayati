@@ -4,7 +4,6 @@ import { Pressable, View, StyleSheet } from 'react-native';
 import { Badge, Text } from 'react-native-paper';
 import { ThemeColors } from '@theme/types';
 import Animated from 'react-native-reanimated';
-import Color from 'color';
 import { useAppSettings } from '@hooks/persisted/useSettings';
 
 interface CustomBottomTabBarProps extends BottomTabBarProps {
@@ -29,120 +28,126 @@ function CustomBottomTabBar({
   renderIcon,
 }: CustomBottomTabBarProps) {
   const { reduceAppAnimations = false } = useAppSettings();
-  const transparentBg = Color(theme.secondaryContainer)
-    .fade(1)
-    .rgb()
-    .toString();
+  const glassBg = theme.isDark
+    ? 'rgba(22, 22, 26, 0.90)'
+    : 'rgba(248, 248, 252, 0.94)';
+  const glassBorder = theme.isDark
+    ? 'rgba(255, 255, 255, 0.13)'
+    : 'rgba(0, 0, 0, 0.08)';
+  const activePillBg = theme.isDark
+    ? 'rgba(255, 255, 255, 0.11)'
+    : 'rgba(0, 0, 0, 0.07)';
+  const inactiveIconColor = theme.isDark
+    ? 'rgba(255, 255, 255, 0.72)'
+    : 'rgba(18, 18, 22, 0.58)';
+
   return (
     <View
       style={[
-        styles.container,
+        styles.outerWrapper,
         {
-          backgroundColor: theme.surface2 || theme.surface,
-          paddingBottom: 16 + (insets?.bottom || 0),
+          backgroundColor: theme.background,
+          paddingBottom: Math.max(insets?.bottom || 0, 10),
         },
       ]}
     >
-      {state.routes.map((route, index) => {
-        const { options } = descriptors[route.key];
-        const label =
-          typeof options.tabBarLabel === 'string'
-            ? options.tabBarLabel
-            : (options.title ?? route.name);
-        const isFocused = state.index === index;
-        const showLabel = (showLabelsInNav || isFocused) && label;
+      <View
+        style={[
+          styles.capsule,
+          showLabelsInNav ? styles.capsuleWithLabels : null,
+          {
+            backgroundColor: glassBg,
+            borderColor: glassBorder,
+          },
+        ]}
+      >
+        {state.routes.map((route, index) => {
+          const { options } = descriptors[route.key];
+          const label =
+            typeof options.tabBarLabel === 'string'
+              ? options.tabBarLabel
+              : (options.title ?? route.name);
+          const isFocused = state.index === index;
 
-        const onPress = () => {
-          const event = navigation.emit({
-            type: 'tabPress',
-            target: route.key,
-            canPreventDefault: true,
-          });
+          const onPress = () => {
+            const event = navigation.emit({
+              type: 'tabPress',
+              target: route.key,
+              canPreventDefault: true,
+            });
 
-          if (!isFocused && !event.defaultPrevented) {
-            navigation.navigate(route.name, route.params);
-          }
-        };
+            if (!isFocused && !event.defaultPrevented) {
+              navigation.navigate(route.name, route.params);
+            }
+          };
 
-        const onLongPress = () => {
-          navigation.emit({
-            type: 'tabLongPress',
-            target: route.key,
-          });
-        };
+          const onLongPress = () => {
+            navigation.emit({
+              type: 'tabLongPress',
+              target: route.key,
+            });
+          };
 
-        const iconColor = isFocused
-          ? theme.onSecondaryContainer
-          : theme.onSurfaceVariant;
+          const iconColor = isFocused ? theme.primary : inactiveIconColor;
 
-        return (
-          <Pressable
-            key={route.key}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: isFocused }}
-            accessibilityLabel={options.tabBarAccessibilityLabel ?? label}
-            testID={options.tabBarButtonTestID}
-            onPress={onPress}
-            onLongPress={onLongPress}
-            style={styles.pressable}
-          >
-            {/* Icon */}
-            <View
-              style={[
-                styles.iconContainer,
-                { marginBottom: showLabel ? 4 : 20 },
-              ]}
+          return (
+            <Pressable
+              key={route.key}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: isFocused }}
+              accessibilityLabel={options.tabBarAccessibilityLabel ?? label}
+              testID={options.tabBarButtonTestID}
+              onPress={onPress}
+              onLongPress={onLongPress}
+              style={styles.pressable}
             >
-              {/* The indicator is absolutely positioned and animated with a
-                  transform so that growing it never re-runs layout, which
-                  would otherwise make the icon and label tremble sideways as
-                  their rounded pixel positions shift on every frame. */}
               <Animated.View
                 style={[
-                  styles.indicator,
+                  styles.activePill,
                   {
-                    transitionProperty: ['transform', 'backgroundColor'],
-                    transitionDuration: reduceAppAnimations ? 0 : 250,
-                    transitionTimingFunction: 'ease-in-out',
-                    transform: [{ scaleX: isFocused ? 1 : 0.5 }],
-                    backgroundColor: isFocused
-                      ? theme.secondaryContainer
-                      : transparentBg,
+                    transitionProperty: ['opacity', 'backgroundColor'],
+                    transitionDuration: reduceAppAnimations ? 0 : 200,
+                    transitionTimingFunction: 'ease-out',
+                    backgroundColor: isFocused ? activePillBg : 'transparent',
+                    opacity: isFocused ? 1 : 0,
                   },
                 ]}
               />
-              {renderIcon({ color: iconColor, route })}
-              {options.tabBarBadge != null ? (
-                <Badge
+              <View style={styles.iconContainer}>
+                {renderIcon({ color: iconColor, route })}
+                {options.tabBarBadge != null ? (
+                  <Badge
+                    size={18}
+                    style={[
+                      styles.badge,
+                      {
+                        backgroundColor: theme.error,
+                        color: theme.onError,
+                      },
+                      options.tabBarBadgeStyle,
+                    ]}
+                  >
+                    {options.tabBarBadge}
+                  </Badge>
+                ) : null}
+              </View>
+              {showLabelsInNav && label ? (
+                <Text
                   style={[
-                    styles.badge,
-                    { backgroundColor: theme.error, color: theme.onError },
-                    options.tabBarBadgeStyle,
+                    styles.label,
+                    {
+                      color: isFocused ? theme.primary : inactiveIconColor,
+                    },
                   ]}
+                  numberOfLines={1}
                 >
-                  {options.tabBarBadge}
-                </Badge>
+                  {label}
+                </Text>
               ) : null}
-            </View>
-
-            {/* Label */}
-            {showLabel ? (
-              <Text
-                style={[
-                  styles.label,
-                  {
-                    color: isFocused ? theme.onSurface : theme.onSurfaceVariant,
-                    fontWeight: '500',
-                  },
-                ]}
-                numberOfLines={1}
-              >
-                {label}
-              </Text>
-            ) : null}
-          </Pressable>
-        );
-      })}
+            </Pressable>
+          );
+        })}
+      </View>
     </View>
   );
 }
@@ -151,43 +156,59 @@ export default CustomBottomTabBar;
 export type { CustomBottomTabBarProps };
 
 const styles = StyleSheet.create({
-  container: {
+  outerWrapper: {
+    paddingHorizontal: 14,
+    paddingTop: 6,
+  },
+  capsule: {
     flexDirection: 'row',
-    paddingTop: 12,
-    paddingBottom: 16,
-    paddingHorizontal: 0,
-    minHeight: 80,
+    alignItems: 'center',
+    borderRadius: 34,
+    borderWidth: StyleSheet.hairlineWidth * 2,
+    paddingHorizontal: 6,
+    paddingVertical: 5,
+    height: 60,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.35,
+    shadowRadius: 16,
+    elevation: 10,
+  },
+  capsuleWithLabels: {
+    height: 68,
   },
   pressable: {
     flex: 1,
+    height: '100%',
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 4,
     position: 'relative',
   },
-  iconContainer: {
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    width: 64,
-    height: 32,
-  },
-  indicator: {
+  activePill: {
     position: 'absolute',
     top: 0,
-    left: 0,
-    right: 0,
+    left: 2,
+    right: 2,
     bottom: 0,
-    borderRadius: 16,
+    borderRadius: 28,
+  },
+  iconContainer: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    width: 44,
+    height: 30,
   },
   badge: {
     position: 'absolute',
-    top: -4,
-    end: 4,
+    top: -5,
+    end: -4,
+    fontSize: 10,
+    fontWeight: '700',
   },
   label: {
-    height: 16,
-    fontSize: 12,
+    fontSize: 10,
+    fontWeight: '600',
+    marginTop: 1,
     textAlign: 'center',
   },
 });
