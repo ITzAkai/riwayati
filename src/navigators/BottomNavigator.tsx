@@ -5,6 +5,7 @@ import Library from '../screens/library/LibraryScreen';
 import Updates from '../screens/updates/UpdatesScreen';
 import History from '../screens/history/HistoryScreen';
 import Browse from '../screens/browse/BrowseScreen';
+import Downloads from '../screens/more/DownloadsScreen';
 import More from '../screens/more/MoreScreen';
 
 import { getString } from '@i18n/translations';
@@ -26,6 +27,7 @@ const BottomNavigator = () => {
   const {
     showHistoryTab = true,
     showUpdatesTab = true,
+    showDownloadsTab = true,
     showLabelsInNav = false,
     reduceAppAnimations = false,
   } = useAppSettings();
@@ -51,6 +53,9 @@ const BottomNavigator = () => {
           break;
         case 'Browse':
           iconName = 'compass-outline';
+          break;
+        case 'Downloads':
+          iconName = 'arrow-down-circle-outline';
           break;
         case 'More':
           iconName = 'dots-horizontal';
@@ -128,6 +133,15 @@ const BottomNavigator = () => {
             : undefined,
         }}
       />
+      {showDownloadsTab ? (
+        <Tab.Screen
+          name="Downloads"
+          component={Downloads as any}
+          options={{
+            title: getString('common.downloads'),
+          }}
+        />
+      ) : null}
       <Tab.Screen
         name="More"
         component={More}

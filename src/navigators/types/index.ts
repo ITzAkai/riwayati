@@ -38,6 +38,7 @@ export type BottomNavigatorParamList = {
   Updates: undefined;
   History: undefined;
   Browse: undefined;
+  Downloads: undefined;
   More: undefined;
 };
 
@@ -83,6 +84,7 @@ export type SettingsStackParamList = {
   AppearanceSettings: undefined;
   AdvancedSettings: undefined;
   LibrarySettings: undefined;
+  StorageSettings: undefined;
   RespositorySettings: { url?: string } | undefined;
   CustomCode: undefined;
   CodeSnippets: { snippetIndex: number; isJS: boolean } | undefined;
@@ -191,6 +193,10 @@ export type AdvancedSettingsScreenProps = NativeStackScreenProps<
 >;
 export type LibrarySettingsScreenProps = CompositeScreenProps<
   NativeStackScreenProps<SettingsStackParamList, 'LibrarySettings'>,
+  NativeStackScreenProps<MoreStackParamList, 'SettingsStack'>
+>;
+export type StorageSettingsScreenProps = CompositeScreenProps<
+  NativeStackScreenProps<SettingsStackParamList, 'StorageSettings'>,
   NativeStackScreenProps<MoreStackParamList, 'SettingsStack'>
 >;
 export type GenreTaxonomyScreenProps = CompositeScreenProps<

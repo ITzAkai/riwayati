@@ -140,6 +140,18 @@ const SettingsScreen = ({ navigation }: SettingsScreenProps) => {
           />
           <List.Divider theme={theme} />
           <List.Item
+            title="Storage"
+            icon="database-outline"
+            right="chevron-right"
+            onPress={() =>
+              navigation.navigate('SettingsStack', {
+                screen: 'StorageSettings',
+              })
+            }
+            theme={theme}
+          />
+          <List.Divider theme={theme} />
+          <List.Item
             title={getString('advancedSettings')}
             icon="code-tags"
             right="chevron-right"

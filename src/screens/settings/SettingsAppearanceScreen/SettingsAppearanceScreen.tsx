@@ -57,6 +57,7 @@ const AppearanceSettings = ({ navigation }: AppearanceSettingsScreenProps) => {
   const {
     showHistoryTab,
     showUpdatesTab,
+    showDownloadsTab = true,
     showLabelsInNav,
     liquidGlass = true,
     hideBackdrop,
@@ -373,6 +374,15 @@ const AppearanceSettings = ({ navigation }: AppearanceSettingsScreenProps) => {
               value={showHistoryTab}
               onPress={() =>
                 setAppSettings({ showHistoryTab: !showHistoryTab })
+              }
+              theme={theme}
+            />
+            <List.Divider theme={theme} />
+            <SettingSwitch
+              label="Show Downloads in nav"
+              value={showDownloadsTab}
+              onPress={() =>
+                setAppSettings({ showDownloadsTab: !showDownloadsTab })
               }
               theme={theme}
             />

@@ -28,6 +28,15 @@ const kitsuLogo = <TrackerLogo source={require('../../../assets/kitsu.png')} />;
 
 const TrackerScreen = ({ navigation }: TrackerSettingsScreenProps) => {
   const theme = useTheme();
+  const cardStyle = [
+    styles.card,
+    {
+      backgroundColor: theme.isDark ? '#141416' : theme.surface,
+      borderColor: theme.isDark
+        ? 'rgba(255, 255, 255, 0.08)'
+        : 'rgba(0, 0, 0, 0.06)',
+    },
+  ];
   const { isTrackerAuthenticated, setTracker, removeTracker, getTrackerAuth } =
     useTracker();
 
@@ -99,71 +108,77 @@ const TrackerScreen = ({ navigation }: TrackerSettingsScreenProps) => {
             <List.SubHeader theme={theme}>
               {getString('trackingScreen.services')}
             </List.SubHeader>
-            <List.Item
-              title="AniList"
-              left={aniListLogo}
-              right={isTrackerAuthenticated('AniList') ? 'check' : undefined}
-              onPress={async () => {
-                if (isTrackerAuthenticated('AniList')) {
-                  showModal('AniList');
-                } else {
-                  const auth = await getTracker('AniList').authenticate();
-                  if (auth) {
-                    setTracker('AniList', auth);
+            <View style={cardStyle}>
+              <List.Item
+                title="AniList"
+                left={aniListLogo}
+                right={isTrackerAuthenticated('AniList') ? 'check' : undefined}
+                onPress={async () => {
+                  if (isTrackerAuthenticated('AniList')) {
+                    showModal('AniList');
+                  } else {
+                    const auth = await getTracker('AniList').authenticate();
+                    if (auth) {
+                      setTracker('AniList', auth);
+                    }
                   }
+                }}
+                theme={theme}
+              />
+              <List.Divider theme={theme} />
+              <List.Item
+                title="MyAnimeList"
+                left={myAnimeListLogo}
+                right={
+                  isTrackerAuthenticated('MyAnimeList') ? 'check' : undefined
                 }
-              }}
-              theme={theme}
-            />
-            <List.Item
-              title="MyAnimeList"
-              left={myAnimeListLogo}
-              right={
-                isTrackerAuthenticated('MyAnimeList') ? 'check' : undefined
-              }
-              onPress={async () => {
-                if (isTrackerAuthenticated('MyAnimeList')) {
-                  showModal('MyAnimeList');
-                } else {
-                  const auth = await getTracker('MyAnimeList').authenticate();
-                  if (auth) {
-                    setTracker('MyAnimeList', auth);
+                onPress={async () => {
+                  if (isTrackerAuthenticated('MyAnimeList')) {
+                    showModal('MyAnimeList');
+                  } else {
+                    const auth = await getTracker('MyAnimeList').authenticate();
+                    if (auth) {
+                      setTracker('MyAnimeList', auth);
+                    }
                   }
+                }}
+                theme={theme}
+              />
+              <List.Divider theme={theme} />
+              <List.Item
+                title="MangaUpdates"
+                left={mangaUpdatesLogo}
+                right={
+                  isTrackerAuthenticated('MangaUpdates') ? 'check' : undefined
                 }
-              }}
-              theme={theme}
-            />
-            <List.Item
-              title="MangaUpdates"
-              left={mangaUpdatesLogo}
-              right={
-                isTrackerAuthenticated('MangaUpdates') ? 'check' : undefined
-              }
-              onPress={() => {
-                if (isTrackerAuthenticated('MangaUpdates')) {
-                  showModal('MangaUpdates');
-                } else {
-                  showCredentialLogin('MangaUpdates');
-                }
-              }}
-              theme={theme}
-            />
-            <List.Item
-              title="Kitsu"
-              left={kitsuLogo}
-              right={isTrackerAuthenticated('Kitsu') ? 'check' : undefined}
-              onPress={() => {
-                if (isTrackerAuthenticated('Kitsu')) {
-                  showModal('Kitsu');
-                } else {
-                  showCredentialLogin('Kitsu');
-                }
-              }}
-              theme={theme}
-            />
+                onPress={() => {
+                  if (isTrackerAuthenticated('MangaUpdates')) {
+                    showModal('MangaUpdates');
+                  } else {
+                    showCredentialLogin('MangaUpdates');
+                  }
+                }}
+                theme={theme}
+              />
+              <List.Divider theme={theme} />
+              <List.Item
+                title="Kitsu"
+                left={kitsuLogo}
+                right={isTrackerAuthenticated('Kitsu') ? 'check' : undefined}
+                onPress={() => {
+                  if (isTrackerAuthenticated('Kitsu')) {
+                    showModal('Kitsu');
+                  } else {
+                    showCredentialLogin('Kitsu');
+                  }
+                }}
+                theme={theme}
+              />
+            </View>
             <List.InfoItem
               title={getString('trackingScreen.info')}
               theme={theme}
+              style={styles.infoPad}
             />
             {(isTrackerAuthenticated('MyAnimeList') &&
               getTrackerAuth('MyAnimeList')?.auth?.expiresAt &&
@@ -255,8 +270,17 @@ const TrackerScreen = ({ navigation }: TrackerSettingsScreenProps) => {
 export default TrackerScreen;
 
 const styles = StyleSheet.create({
+  card: {
+    borderRadius: 18,
+    borderWidth: StyleSheet.hairlineWidth * 2,
+    marginHorizontal: 16,
+    overflow: 'hidden',
+  },
   flex1: {
     flex: 1,
+  },
+  infoPad: {
+    marginHorizontal: 16,
   },
   screenPadding: {
     paddingVertical: 8,
