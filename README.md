@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src=".github/readme-images/riwayati-banner.jpg" alt="Riwayati (روايتي) — Light Novels • Arabic TTS • iOS" width="100%" />
+<img src=".github/readme-images/riwayati-banner.jpg" alt="Riwayati (رواياتي) — Light Novels • Arabic TTS • iOS" width="100%" />
 
 <br />
 
@@ -9,7 +9,7 @@
 ![Build](https://img.shields.io/badge/build-unsigned%20IPA%20(no%20Mac)-111827?style=flat-square&logo=githubactions&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/license-MIT-34D399?style=flat-square)](LICENSE)
 
-**Riwayati (`روايتي`) — a dedicated iOS light novel reader with Arabic TTS, custom open-book identity, and automated unsigned `.ipa` builds on GitHub Actions.**<br />
+**Riwayati (`رواياتي`) — a dedicated iOS light novel reader with Arabic TTS, custom open-book identity, and automated unsigned `.ipa` builds on GitHub Actions.**<br />
 Maintained by **[ITzAkai](https://github.com/ITzAkai)** — no Mac, no Xcode, and no paid Apple Developer account required.
 
 [Download Latest IPA](https://github.com/ITzAkai/lnreader-ios/actions/workflows/build-my-ios-ipa.yml) · [Features](#-whats-inside) · [Install on iPhone](#-install-on-iphone) · [العربية](#-النسخة-العربية)
@@ -64,7 +64,7 @@ Open the reader bottom sheet → **TTS tab** and choose your voice:
 
 ## 🇸🇦 النسخة العربية
 
-**Riwayati (روايتي)** هو قارئ روايات خفيفة مخصص لنظام **iOS و iPadOS**، بإشراف **[ITzAkai](https://github.com/ITzAkai)**. يأتي بهوية بصرية جديدة (أيقونة كتاب مفتوح يتحول إلى موجات صوتية + شاشة بداية داكنة)، ودعم كامل لقراءة الفصول العربية بالصوت، وإصلاحات خاصة بالآيفون، وبناء ملفات **`.ipa` غير موقّعة** تلقائياً عبر **GitHub Actions** — **بدون ماك، بدون Xcode، وبدون حساب مطوّر أبل مدفوع.**
+**Riwayati (رواياتي)** هو قارئ روايات خفيفة مخصص لنظام **iOS و iPadOS**، بإشراف **[ITzAkai](https://github.com/ITzAkai)**. يأتي بهوية بصرية جديدة (أيقونة كتاب مفتوح يتحول إلى موجات صوتية + شاشة بداية داكنة)، ودعم كامل لقراءة الفصول العربية بالصوت، وإصلاحات خاصة بالآيفون، وبناء ملفات **`.ipa` غير موقّعة** تلقائياً عبر **GitHub Actions** — **بدون ماك، بدون Xcode، وبدون حساب مطوّر أبل مدفوع.**
 
 ### ✨ أبرز المميزات
 - **هوية جديدة باسم Riwayati:** اسم التطبيق على الشاشة الرئيسية، أيقونة كتاب مفتوح احترافية بدقة 1024×1024، وشاشة بداية داكنة متناسقة (`#0B0F1A`).
