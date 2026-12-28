@@ -33,6 +33,15 @@ type ThemeMode = 'light' | 'dark' | 'system';
 
 const AppearanceSettings = ({ navigation }: AppearanceSettingsScreenProps) => {
   const theme = useTheme();
+  const cardStyle = [
+    styles.card,
+    {
+      backgroundColor: theme.isDark ? '#141416' : theme.surface,
+      borderColor: theme.isDark
+        ? 'rgba(255, 255, 255, 0.08)'
+        : 'rgba(0, 0, 0, 0.06)',
+    },
+  ];
   const [, setThemeId] = useMMKVNumber('APP_THEME_ID');
   const [themeMode = 'system', setThemeMode] = useMMKVString('THEME_MODE') as [
     ThemeMode,
@@ -225,132 +234,158 @@ const AppearanceSettings = ({ navigation }: AppearanceSettingsScreenProps) => {
           <List.SubHeader theme={theme}>
             {getString('appearanceScreen.appTheme')}
           </List.SubHeader>
+          <View style={cardStyle}>
+            <View style={styles.segmentedControlContainer}>
+              <SegmentedControl
+                options={themeModeOptions}
+                value={themeMode}
+                onChange={handleModeChange}
+                theme={theme}
+              />
+            </View>
 
-          {/* Theme Mode Selector */}
-          <View style={styles.segmentedControlContainer}>
-            <SegmentedControl
-              options={themeModeOptions}
-              value={themeMode}
-              onChange={handleModeChange}
-              theme={theme}
-            />
-          </View>
-
-          <View style={styles.scrollViewContainer}>
-            <ScrollView
-              contentContainerStyle={styles.themePickerRow}
-              horizontal={true}
-              showsHorizontalScrollIndicator={false}
-            >
-              {availableThemes.map(item => (
-                <ThemePicker
-                  horizontal
-                  key={item.id}
-                  currentTheme={theme}
-                  theme={item}
-                  onPress={() => handleThemeSelect(item)}
-                />
-              ))}
-            </ScrollView>
-          </View>
-          <SettingSwitch
-            label="Liquid glass"
-            description="Floating frosted glass bars and pills"
-            value={liquidGlass}
-            onPress={() => setAppSettings({ liquidGlass: !liquidGlass })}
-            theme={theme}
-          />
-          {theme.isDark ? (
+            <View style={styles.scrollViewContainer}>
+              <ScrollView
+                contentContainerStyle={styles.themePickerRow}
+                horizontal={true}
+                showsHorizontalScrollIndicator={false}
+              >
+                {availableThemes.map(item => (
+                  <ThemePicker
+                    horizontal
+                    key={item.id}
+                    currentTheme={theme}
+                    theme={item}
+                    onPress={() => handleThemeSelect(item)}
+                  />
+                ))}
+              </ScrollView>
+            </View>
+            <List.Divider theme={theme} />
             <SettingSwitch
-              label={getString('appearanceScreen.pureBlackDarkMode')}
-              value={isAmoledBlack}
-              onPress={() => setAmoledBlack(prevVal => !prevVal)}
+              label="Liquid glass"
+              description="Floating frosted glass bars and pills"
+              value={liquidGlass}
+              onPress={() => setAppSettings({ liquidGlass: !liquidGlass })}
               theme={theme}
             />
-          ) : null}
-          {supportsCustomThemeColor(theme.id) ? (
-            <List.ColorItem
-              title={getString('appearanceScreen.customThemeColor')}
-              color={themeColor}
-              onPress={() => setThemeColorModal(true)}
-              theme={theme}
-            />
-          ) : null}
+            {theme.isDark ? (
+              <>
+                <List.Divider theme={theme} />
+                <SettingSwitch
+                  label={getString('appearanceScreen.pureBlackDarkMode')}
+                  value={isAmoledBlack}
+                  onPress={() => setAmoledBlack(prevVal => !prevVal)}
+                  theme={theme}
+                />
+              </>
+            ) : null}
+            {supportsCustomThemeColor(theme.id) ? (
+              <>
+                <List.Divider theme={theme} />
+                <List.ColorItem
+                  title={getString('appearanceScreen.customThemeColor')}
+                  color={themeColor}
+                  onPress={() => setThemeColorModal(true)}
+                  theme={theme}
+                />
+              </>
+            ) : null}
+          </View>
           <List.SubHeader theme={theme}>
             {getString('common.display')}
           </List.SubHeader>
-          <List.Item
-            title={getString('appearanceScreen.appLanguage')}
-            description={getCurrentLanguageName()}
-            onPress={showLanguageModal}
-            theme={theme}
-          />
-          <List.Item
-            title={getString('appearanceScreen.dateFormat')}
-            description={getDateFormatLabel(dateFormat)}
-            onPress={showDateFormatModal}
-            theme={theme}
-          />
-          <SettingSwitch
-            label={getString('appearanceScreen.relativeTimestamps')}
-            description={getString(
-              'appearanceScreen.relativeTimestampsDescription',
-              {
-                date: formatDate(new Date(), dateFormat, false),
-              },
-            )}
-            value={relativeTimestamps}
-            onPress={() =>
-              setAppSettings({
-                relativeTimestamps: !relativeTimestamps,
-              })
-            }
-            theme={theme}
-          />
+          <View style={cardStyle}>
+            <List.Item
+              title={getString('appearanceScreen.appLanguage')}
+              description={getCurrentLanguageName()}
+              right="chevron-right"
+              onPress={showLanguageModal}
+              theme={theme}
+            />
+            <List.Divider theme={theme} />
+            <List.Item
+              title={getString('appearanceScreen.dateFormat')}
+              description={getDateFormatLabel(dateFormat)}
+              right="chevron-right"
+              onPress={showDateFormatModal}
+              theme={theme}
+            />
+            <List.Divider theme={theme} />
+            <SettingSwitch
+              label={getString('appearanceScreen.relativeTimestamps')}
+              description={getString(
+                'appearanceScreen.relativeTimestampsDescription',
+                {
+                  date: formatDate(new Date(), dateFormat, false),
+                },
+              )}
+              value={relativeTimestamps}
+              onPress={() =>
+                setAppSettings({
+                  relativeTimestamps: !relativeTimestamps,
+                })
+              }
+              theme={theme}
+            />
+          </View>
           <List.SubHeader theme={theme}>
             {getString('appearanceScreen.novelInfo')}
           </List.SubHeader>
-          <SettingSwitch
-            label={getString('appearanceScreen.hideBackdrop')}
-            description={getString('appearanceScreen.hideBackdropDescription')}
-            value={hideBackdrop}
-            onPress={() => setAppSettings({ hideBackdrop: !hideBackdrop })}
-            theme={theme}
-          />
-          <SettingSwitch
-            label={getString('advancedSettingsScreen.useFAB')}
-            description={getString('appearanceScreen.useFABDescription')}
-            value={useFabForContinueReading}
-            onPress={() =>
-              setAppSettings({
-                useFabForContinueReading: !useFabForContinueReading,
-              })
-            }
-            theme={theme}
-          />
+          <View style={cardStyle}>
+            <SettingSwitch
+              label={getString('appearanceScreen.hideBackdrop')}
+              description={getString(
+                'appearanceScreen.hideBackdropDescription',
+              )}
+              value={hideBackdrop}
+              onPress={() => setAppSettings({ hideBackdrop: !hideBackdrop })}
+              theme={theme}
+            />
+            <List.Divider theme={theme} />
+            <SettingSwitch
+              label={getString('advancedSettingsScreen.useFAB')}
+              description={getString('appearanceScreen.useFABDescription')}
+              value={useFabForContinueReading}
+              onPress={() =>
+                setAppSettings({
+                  useFabForContinueReading: !useFabForContinueReading,
+                })
+              }
+              theme={theme}
+            />
+          </View>
           <List.SubHeader theme={theme}>
             {getString('appearanceScreen.navbar')}
           </List.SubHeader>
-          <SettingSwitch
-            label={getString('appearanceScreen.showUpdatesInTheNav')}
-            value={showUpdatesTab}
-            onPress={() => setAppSettings({ showUpdatesTab: !showUpdatesTab })}
-            theme={theme}
-          />
-          <SettingSwitch
-            label={getString('appearanceScreen.showHistoryInTheNav')}
-            value={showHistoryTab}
-            onPress={() => setAppSettings({ showHistoryTab: !showHistoryTab })}
-            theme={theme}
-          />
-          <SettingSwitch
-            label={getString('appearanceScreen.alwaysShowNavLabels')}
-            value={showLabelsInNav}
-            onPress={() =>
-              setAppSettings({ showLabelsInNav: !showLabelsInNav })
-            }
-            theme={theme}
-          />
+          <View style={cardStyle}>
+            <SettingSwitch
+              label={getString('appearanceScreen.showUpdatesInTheNav')}
+              value={showUpdatesTab}
+              onPress={() =>
+                setAppSettings({ showUpdatesTab: !showUpdatesTab })
+              }
+              theme={theme}
+            />
+            <List.Divider theme={theme} />
+            <SettingSwitch
+              label={getString('appearanceScreen.showHistoryInTheNav')}
+              value={showHistoryTab}
+              onPress={() =>
+                setAppSettings({ showHistoryTab: !showHistoryTab })
+              }
+              theme={theme}
+            />
+            <List.Divider theme={theme} />
+            <SettingSwitch
+              label={getString('appearanceScreen.alwaysShowNavLabels')}
+              value={showLabelsInNav}
+              onPress={() =>
+                setAppSettings({ showLabelsInNav: !showLabelsInNav })
+              }
+              theme={theme}
+            />
+          </View>
         </List.Section>
       </ScrollView>
 
@@ -378,6 +413,12 @@ const AppearanceSettings = ({ navigation }: AppearanceSettingsScreenProps) => {
 export default AppearanceSettings;
 
 const styles = StyleSheet.create({
+  card: {
+    borderRadius: 18,
+    borderWidth: StyleSheet.hairlineWidth * 2,
+    marginHorizontal: 16,
+    overflow: 'hidden',
+  },
   flex1: {
     flex: 1,
   },
@@ -390,11 +431,11 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   scrollViewContainer: {
-    marginVertical: 24,
-    paddingHorizontal: 16,
+    marginVertical: 16,
+    paddingHorizontal: 14,
   },
   segmentedControlContainer: {
-    paddingHorizontal: 16,
-    paddingTop: 12,
+    paddingHorizontal: 14,
+    paddingTop: 14,
   },
 });

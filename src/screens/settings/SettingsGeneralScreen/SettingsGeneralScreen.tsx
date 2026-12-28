@@ -1,4 +1,4 @@
-import { ScrollView, StyleSheet } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { useBoolean } from '@hooks';
 import { useAppSettings, useTheme } from '@hooks/persisted';
@@ -23,6 +23,15 @@ type GeneralSettingsProps = NativeStackScreenProps<
 
 const GeneralSettings = ({ navigation }: GeneralSettingsProps) => {
   const theme = useTheme();
+  const cardStyle = [
+    styles.card,
+    {
+      backgroundColor: theme.isDark ? '#141416' : theme.surface,
+      borderColor: theme.isDark
+        ? 'rgba(255, 255, 255, 0.08)'
+        : 'rgba(0, 0, 0, 0.06)',
+    },
+  ];
   const {
     appLockDelayMs = 0,
     appLockEnabled = false,
@@ -76,100 +85,121 @@ const GeneralSettings = ({ navigation }: GeneralSettingsProps) => {
           <List.SubHeader theme={theme}>
             {getString('generalSettingsScreen.timeTracking')}
           </List.SubHeader>
-          <SettingSwitch
-            label={getString('generalSettingsScreen.enableTimeTracking')}
-            value={timeTrackingEnabled}
-            description={getString(
-              'generalSettingsScreen.enableTimeTrackingDesc',
-            )}
-            onPress={() =>
-              setAppSettings({ timeTrackingEnabled: !timeTrackingEnabled })
-            }
-            theme={theme}
-          />
-          <List.Item
-            title={getString('generalSettingsScreen.inactivityTimeout')}
-            description={
-              inactivityTimeoutMs === undefined
-                ? getString('generalSettingsScreen.inactivityTimeoutNever')
-                : getString('time.minutes', {
-                    count: inactivityTimeoutMs / 60000,
-                  })
-            }
-            onPress={inactivityTimeoutModal.setTrue}
-            theme={theme}
-          />
+          <View style={cardStyle}>
+            <SettingSwitch
+              label={getString('generalSettingsScreen.enableTimeTracking')}
+              value={timeTrackingEnabled}
+              description={getString(
+                'generalSettingsScreen.enableTimeTrackingDesc',
+              )}
+              onPress={() =>
+                setAppSettings({ timeTrackingEnabled: !timeTrackingEnabled })
+              }
+              theme={theme}
+            />
+            <List.Divider theme={theme} />
+            <List.Item
+              title={getString('generalSettingsScreen.inactivityTimeout')}
+              description={
+                inactivityTimeoutMs === undefined
+                  ? getString('generalSettingsScreen.inactivityTimeoutNever')
+                  : getString('time.minutes', {
+                      count: inactivityTimeoutMs / 60000,
+                    })
+              }
+              right="chevron-right"
+              onPress={inactivityTimeoutModal.setTrue}
+              theme={theme}
+            />
+          </View>
           <List.SubHeader theme={theme}>
             {getString('generalSettingsScreen.security')}
           </List.SubHeader>
-          <SettingSwitch
-            label={getString('generalSettingsScreen.appLock')}
-            description={getString('generalSettingsScreen.appLockDesc')}
-            value={appLockEnabled}
-            onPress={toggleAppLock}
-            theme={theme}
-          />
-          {appLockEnabled ? (
-            <List.Item
-              title={getString('generalSettingsScreen.appLockDelay')}
-              description={getAppLockDelayLabel(appLockDelayMs)}
-              onPress={appLockDelayModal.setTrue}
+          <View style={cardStyle}>
+            <SettingSwitch
+              label={getString('generalSettingsScreen.appLock')}
+              description={getString('generalSettingsScreen.appLockDesc')}
+              value={appLockEnabled}
+              onPress={toggleAppLock}
               theme={theme}
             />
-          ) : null}
-          <SettingSwitch
-            label={getString('generalSettingsScreen.secureScreen')}
-            description={getString('generalSettingsScreen.secureScreenDesc')}
-            value={secureScreen}
-            onPress={() => setAppSettings({ secureScreen: !secureScreen })}
-            theme={theme}
-          />
+            {appLockEnabled ? (
+              <>
+                <List.Divider theme={theme} />
+                <List.Item
+                  title={getString('generalSettingsScreen.appLockDelay')}
+                  description={getAppLockDelayLabel(appLockDelayMs)}
+                  right="chevron-right"
+                  onPress={appLockDelayModal.setTrue}
+                  theme={theme}
+                />
+              </>
+            ) : null}
+            <List.Divider theme={theme} />
+            <SettingSwitch
+              label={getString('generalSettingsScreen.secureScreen')}
+              description={getString('generalSettingsScreen.secureScreenDesc')}
+              value={secureScreen}
+              onPress={() => setAppSettings({ secureScreen: !secureScreen })}
+              theme={theme}
+            />
+          </View>
           <List.SubHeader theme={theme}>
             {getString('generalSettings')}
           </List.SubHeader>
-          <List.Item
-            title={getString('generalSettingsScreen.chapterDownloadCooldown')}
-            description={`${(
-              (chapterDownloadCooldownMs ?? 1000) / 1000
-            ).toString()}s`}
-            onPress={downloadCooldownModal.setTrue}
-            theme={theme}
-          />
-          <SettingSwitch
-            label={getString('generalSettingsScreen.disableHapticFeedback')}
-            description={getString(
-              'generalSettingsScreen.disableHapticFeedbackDescription',
-            )}
-            value={disableHapticFeedback}
-            onPress={() =>
-              setAppSettings({ disableHapticFeedback: !disableHapticFeedback })
-            }
-            theme={theme}
-          />
-          <SettingSwitch
-            label={getString('generalSettingsScreen.reduceAppAnimations')}
-            description={getString(
-              'generalSettingsScreen.reduceAppAnimationsDesc',
-            )}
-            value={reduceAppAnimations}
-            onPress={() =>
-              setAppSettings({ reduceAppAnimations: !reduceAppAnimations })
-            }
-            theme={theme}
-          />
-          <SettingSwitch
-            label={getString('generalSettingsScreen.disableLoadingAnimations')}
-            description={getString(
-              'generalSettingsScreen.disableLoadingAnimationsDesc',
-            )}
-            value={disableLoadingAnimations}
-            onPress={() =>
-              setAppSettings({
-                disableLoadingAnimations: !disableLoadingAnimations,
-              })
-            }
-            theme={theme}
-          />
+          <View style={cardStyle}>
+            <List.Item
+              title={getString('generalSettingsScreen.chapterDownloadCooldown')}
+              description={`${(
+                (chapterDownloadCooldownMs ?? 1000) / 1000
+              ).toString()}s`}
+              right="chevron-right"
+              onPress={downloadCooldownModal.setTrue}
+              theme={theme}
+            />
+            <List.Divider theme={theme} />
+            <SettingSwitch
+              label={getString('generalSettingsScreen.disableHapticFeedback')}
+              description={getString(
+                'generalSettingsScreen.disableHapticFeedbackDescription',
+              )}
+              value={disableHapticFeedback}
+              onPress={() =>
+                setAppSettings({
+                  disableHapticFeedback: !disableHapticFeedback,
+                })
+              }
+              theme={theme}
+            />
+            <List.Divider theme={theme} />
+            <SettingSwitch
+              label={getString('generalSettingsScreen.reduceAppAnimations')}
+              description={getString(
+                'generalSettingsScreen.reduceAppAnimationsDesc',
+              )}
+              value={reduceAppAnimations}
+              onPress={() =>
+                setAppSettings({ reduceAppAnimations: !reduceAppAnimations })
+              }
+              theme={theme}
+            />
+            <List.Divider theme={theme} />
+            <SettingSwitch
+              label={getString(
+                'generalSettingsScreen.disableLoadingAnimations',
+              )}
+              description={getString(
+                'generalSettingsScreen.disableLoadingAnimationsDesc',
+              )}
+              value={disableLoadingAnimations}
+              onPress={() =>
+                setAppSettings({
+                  disableLoadingAnimations: !disableLoadingAnimations,
+                })
+              }
+              theme={theme}
+            />
+          </View>
         </List.Section>
       </ScrollView>
       <DownloadCooldownModal
@@ -196,7 +226,13 @@ const GeneralSettings = ({ navigation }: GeneralSettingsProps) => {
 export default GeneralSettings;
 
 const styles = StyleSheet.create({
+  card: {
+    borderRadius: 18,
+    borderWidth: StyleSheet.hairlineWidth * 2,
+    marginHorizontal: 16,
+    overflow: 'hidden',
+  },
   paddingBottom: {
-    paddingBottom: 24,
+    paddingBottom: 32,
   },
 });
