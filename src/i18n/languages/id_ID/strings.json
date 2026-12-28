@@ -38,7 +38,7 @@
     "recreateDBIndexesToast": "Indeks DB telah dibuat ulang",
     "recreateDBIndexesDialogTitle": "Semua indeks DB akan dibuat ulang.\nIni mungkin memerlukan waktu.",
     "recreateDBIndexesDesc": "Membuat ulang indeks DB. Ini mungkin meningkatkan performa pada perangkat yang lebih lambat.",
-    "restartRequired": "Mulai ulang LNReader untuk menerapkan perubahan ini.",
+    "restartRequired": "Mulai ulang Riwayati untuk menerapkan perubahan ini.",
     "shareCrashLogs": "Share crash logs",
     "shareCrashLogsDescription": "Buat laporan diagnosa dengan aplikasi, perangkat, pengaya, pengecualian, dan informasi logcat yang dapat diakses aplikasi.",
     "shareCrashLogsFailed": "Gagal membuat catatan kesalahan."
@@ -177,7 +177,7 @@
       "backupInterruped": "Cadangan Drive Terhenti",
       "googleDriveBackup": "Cadangan Google Drive",
       "loadBackupsFailed": "Couldn't load backups: %{error}",
-      "permissionRequired": "Google Drive access is required. Sign in again and allow LNReader to access its Drive files.",
+      "permissionRequired": "Google Drive access is required. Sign in again and allow Riwayati to access its Drive files.",
       "prepareFailed": "Couldn't create the backup folder: %{error}",
       "restore": "Pemulihan Drive",
       "restoreInterruped": "Pemulihan Drive Terinterupsi",
@@ -187,7 +187,7 @@
     "googeDriveDesc": "Cadangkan ke Google Drive Anda",
     "invalidBackupFolder": "Folder cadangan tidak valid",
     "localBackup": "Cadangan Lokal",
-    "unsupportedBackupFormat": "This backup was made by a newer or unsupported version of LNReader and cannot be restored.",
+    "unsupportedBackupFormat": "This backup was made by a newer or unsupported version of Riwayati and cannot be restored.",
     "noBackupFound": "Tidak ada cadangan ditemukan",
     "options": {
       "title": "Konten cadangan",
@@ -314,7 +314,7 @@
   "repositories": {
     "disable": "Nonaktifkan",
     "disableTitle": "Nonaktifkan repositori?",
-    "disableWarning": "LNReader akan berhenti memeriksa %{name}. Pengaya akan disembunyikan kecuali repositori aktif lain menyediakan mereka. Pengaya terpasang akan tetap terpasang.",
+    "disableWarning": "Riwayati akan berhenti memeriksa %{name}. Pengaya akan disembunyikan kecuali repositori aktif lain menyediakan mereka. Pengaya terpasang akan tetap terpasang.",
     "emptyMsg": "Anda belum memiliki repositori. Tambahkan repositori pengaya pertama Anda untuk memulai.",
     "toggle": "Toggle %{name} repository"
   },

@@ -38,7 +38,7 @@
     "recreateDBIndexesToast": "Recreated DB indexes",
     "recreateDBIndexesDialogTitle": "All DB indexes will be recreated.\nThis may take a while.",
     "recreateDBIndexesDesc": "Recreates DB indexes. This may improve performance on slower devices.",
-    "restartRequired": "Restart LNReader to apply this change.",
+    "restartRequired": "Restart Riwayati to apply this change.",
     "shareCrashLogs": "Share crash logs",
     "shareCrashLogsDescription": "Create a diagnostic report with app, device, plugin, exception, and app-accessible logcat information.",
     "shareCrashLogsFailed": "Failed to create crash logs."
@@ -177,7 +177,7 @@
       "backupInterruped": "Drive Backup Interrupted",
       "googleDriveBackup": "Резервна копія в Google Drive",
       "loadBackupsFailed": "Couldn't load backups: %{error}",
-      "permissionRequired": "Google Drive access is required. Sign in again and allow LNReader to access its Drive files.",
+      "permissionRequired": "Google Drive access is required. Sign in again and allow Riwayati to access its Drive files.",
       "prepareFailed": "Couldn't create the backup folder: %{error}",
       "restore": "Відновлення з Google Drive",
       "restoreInterruped": "Drive Restore Interrupted",
@@ -187,7 +187,7 @@
     "googeDriveDesc": "Резервне копіювання у ваш Google Drive",
     "invalidBackupFolder": "Некоректна папка резервної копії",
     "localBackup": "Local Backup",
-    "unsupportedBackupFormat": "This backup was made by a newer or unsupported version of LNReader and cannot be restored.",
+    "unsupportedBackupFormat": "This backup was made by a newer or unsupported version of Riwayati and cannot be restored.",
     "noBackupFound": "Резервну копію не знайдено",
     "options": {
       "title": "Backup contents",
@@ -314,7 +314,7 @@
   "repositories": {
     "disable": "Disable",
     "disableTitle": "Disable repository?",
-    "disableWarning": "LNReader will stop checking %{name}. Its plugins will be hidden unless another enabled repository provides them. Installed plugins will remain installed.",
+    "disableWarning": "Riwayati will stop checking %{name}. Its plugins will be hidden unless another enabled repository provides them. Installed plugins will remain installed.",
     "emptyMsg": "У вас немає репозиторіїв. Додайте свій перший репозиторій плагінів, щоб почати.",
     "toggle": "Toggle %{name} repository"
   },

@@ -38,7 +38,7 @@
     "recreateDBIndexesToast": "数据库索引已重建",
     "recreateDBIndexesDialogTitle": "所有数据库索引将被重建。\n此操作可能需要一些时间。",
     "recreateDBIndexesDesc": "重建数据库索引，可提升低性能设备运行效率。",
-    "restartRequired": "Restart LNReader to apply this change.",
+    "restartRequired": "Restart Riwayati to apply this change.",
     "shareCrashLogs": "Share crash logs",
     "shareCrashLogsDescription": "Create a diagnostic report with app, device, plugin, exception, and app-accessible logcat information.",
     "shareCrashLogsFailed": "Failed to create crash logs."
@@ -177,7 +177,7 @@
       "backupInterruped": "云端硬盘备份中断",
       "googleDriveBackup": "Google 云端硬盘备份",
       "loadBackupsFailed": "Couldn't load backups: %{error}",
-      "permissionRequired": "Google Drive access is required. Sign in again and allow LNReader to access its Drive files.",
+      "permissionRequired": "Google Drive access is required. Sign in again and allow Riwayati to access its Drive files.",
       "prepareFailed": "Couldn't create the backup folder: %{error}",
       "restore": "云端硬盘恢复",
       "restoreInterruped": "云端硬盘恢复中断",
@@ -187,7 +187,7 @@
     "googeDriveDesc": "备份到您的 Google 云端硬盘",
     "invalidBackupFolder": "备份文件夹有误",
     "localBackup": "本地备份",
-    "unsupportedBackupFormat": "This backup was made by a newer or unsupported version of LNReader and cannot be restored.",
+    "unsupportedBackupFormat": "This backup was made by a newer or unsupported version of Riwayati and cannot be restored.",
     "noBackupFound": "没有找到备份",
     "options": {
       "title": "Backup contents",
@@ -314,7 +314,7 @@
   "repositories": {
     "disable": "Disable",
     "disableTitle": "Disable repository?",
-    "disableWarning": "LNReader will stop checking %{name}. Its plugins will be hidden unless another enabled repository provides them. Installed plugins will remain installed.",
+    "disableWarning": "Riwayati will stop checking %{name}. Its plugins will be hidden unless another enabled repository provides them. Installed plugins will remain installed.",
     "emptyMsg": "你还没有插件仓库，添加一个以开始使用。",
     "toggle": "Toggle %{name} repository"
   },

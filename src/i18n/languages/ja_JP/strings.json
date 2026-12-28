@@ -38,7 +38,7 @@
     "recreateDBIndexesToast": "データベースのインデックスを再作成しました",
     "recreateDBIndexesDialogTitle": "データベースのインデックスをすべて再作成します。\n時間がかかる場合があります。",
     "recreateDBIndexesDesc": "データベースのインデックスを再作成します。動作の遅い端末で処理が速くなる場合があります。",
-    "restartRequired": "変更を反映するにはLNReaderを再起動してください。",
+    "restartRequired": "変更を反映するにはRiwayatiを再起動してください。",
     "shareCrashLogs": "クラッシュログを共有",
     "shareCrashLogsDescription": "アプリ、端末、プラグイン、例外、アプリが参照できるlogcatの情報を含む診断レポートを作成します。",
     "shareCrashLogsFailed": "クラッシュログを作成できませんでした。"
@@ -177,7 +177,7 @@
       "backupInterruped": "ドライブへのバックアップが中断されました",
       "googleDriveBackup": "Google ドライブへのバックアップ",
       "loadBackupsFailed": "Couldn't load backups: %{error}",
-      "permissionRequired": "Google Drive access is required. Sign in again and allow LNReader to access its Drive files.",
+      "permissionRequired": "Google Drive access is required. Sign in again and allow Riwayati to access its Drive files.",
       "prepareFailed": "Couldn't create the backup folder: %{error}",
       "restore": "ドライブから復元",
       "restoreInterruped": "ドライブからの復元が中断されました",
@@ -187,7 +187,7 @@
     "googeDriveDesc": "Google ドライブにバックアップ",
     "invalidBackupFolder": "バックアップフォルダーが無効です",
     "localBackup": "端末にバックアップ",
-    "unsupportedBackupFormat": "このバックアップは、より新しいか対応していないバージョンのLNReaderで作成されたため、復元できません。",
+    "unsupportedBackupFormat": "このバックアップは、より新しいか対応していないバージョンのRiwayatiで作成されたため、復元できません。",
     "noBackupFound": "バックアップが見つかりません",
     "options": {
       "title": "バックアップの内容",
@@ -314,7 +314,7 @@
   "repositories": {
     "disable": "無効にする",
     "disableTitle": "リポジトリを無効にしますか？",
-    "disableWarning": "LNReaderは%{name}の確認を停止します。別の有効なリポジトリでも提供されていないプラグインは表示されなくなります。インストール済みのプラグインは引き続き使えます。",
+    "disableWarning": "Riwayatiは%{name}の確認を停止します。別の有効なリポジトリでも提供されていないプラグインは表示されなくなります。インストール済みのプラグインは引き続き使えます。",
     "emptyMsg": "リポジトリがありません。プラグインを使うには、まずリポジトリを追加してください。",
     "toggle": "リポジトリ「%{name}」の有効・無効を切り替え"
   },

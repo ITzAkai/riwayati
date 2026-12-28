@@ -38,7 +38,7 @@
     "recreateDBIndexesToast": "Veritabanı indeksleri yenilendi",
     "recreateDBIndexesDialogTitle": "Tüm veritabanı indeksleri yenilenecek. Bu biraz vakit alabilir.",
     "recreateDBIndexesDesc": "Veritabanı indekslerini yeniler. Yavaş cihazlarda hız artışı sağlayabilir.",
-    "restartRequired": "Restart LNReader to apply this change.",
+    "restartRequired": "Restart Riwayati to apply this change.",
     "shareCrashLogs": "Share crash logs",
     "shareCrashLogsDescription": "Create a diagnostic report with app, device, plugin, exception, and app-accessible logcat information.",
     "shareCrashLogsFailed": "Failed to create crash logs."
@@ -177,7 +177,7 @@
       "backupInterruped": "Drive Backup Interrupted",
       "googleDriveBackup": "Google Drive Yedeği",
       "loadBackupsFailed": "Couldn't load backups: %{error}",
-      "permissionRequired": "Google Drive access is required. Sign in again and allow LNReader to access its Drive files.",
+      "permissionRequired": "Google Drive access is required. Sign in again and allow Riwayati to access its Drive files.",
       "prepareFailed": "Couldn't create the backup folder: %{error}",
       "restore": "Bulut geri yükleme",
       "restoreInterruped": "Drive Restore Interrupted",
@@ -187,7 +187,7 @@
     "googeDriveDesc": "Google Drive'a yedekle",
     "invalidBackupFolder": "Geçersiz yedekleme klasörü",
     "localBackup": "Local Backup",
-    "unsupportedBackupFormat": "This backup was made by a newer or unsupported version of LNReader and cannot be restored.",
+    "unsupportedBackupFormat": "This backup was made by a newer or unsupported version of Riwayati and cannot be restored.",
     "noBackupFound": "Yedek bulunamadı",
     "options": {
       "title": "Backup contents",
@@ -314,7 +314,7 @@
   "repositories": {
     "disable": "Disable",
     "disableTitle": "Disable repository?",
-    "disableWarning": "LNReader will stop checking %{name}. Its plugins will be hidden unless another enabled repository provides them. Installed plugins will remain installed.",
+    "disableWarning": "Riwayati will stop checking %{name}. Its plugins will be hidden unless another enabled repository provides them. Installed plugins will remain installed.",
     "emptyMsg": "Uzantı deponuz yok. Başlamak için ilk uzantı deponuzu ekleyin.",
     "toggle": "Toggle %{name} repository"
   },

@@ -38,7 +38,7 @@
     "recreateDBIndexesToast": "Индексы базы данных пересозданы",
     "recreateDBIndexesDialogTitle": "Все индексы базы данных будут пересозданы.\nЭто может занять некоторое время.",
     "recreateDBIndexesDesc": "Пересоздаёт индексы базы данных. Это может улучшить производительность на слабых устройствах.",
-    "restartRequired": "Перезапустите LNReader, чтобы применить это изменение.",
+    "restartRequired": "Перезапустите Riwayati, чтобы применить это изменение.",
     "shareCrashLogs": "Отправить отчёт об ошибке",
     "shareCrashLogsDescription": "Создать диагностический отчёт, содержащий сведения о приложении, устройстве, расширениях, исключениях и доступные приложению системные журналы Logcat.",
     "shareCrashLogsFailed": "Не удалось создать журнал сбоев."
@@ -177,7 +177,7 @@
       "backupInterruped": "Резервная копия диска прервана",
       "googleDriveBackup": "Резервное копирование на Google Диск",
       "loadBackupsFailed": "Couldn't load backups: %{error}",
-      "permissionRequired": "Google Drive access is required. Sign in again and allow LNReader to access its Drive files.",
+      "permissionRequired": "Google Drive access is required. Sign in again and allow Riwayati to access its Drive files.",
       "prepareFailed": "Couldn't create the backup folder: %{error}",
       "restore": "Восстановление диска",
       "restoreInterruped": "Восстановление диска прервано",
@@ -187,7 +187,7 @@
     "googeDriveDesc": "Резервное копирование на Google Диск",
     "invalidBackupFolder": "Неверная папка резервной копии",
     "localBackup": "Локальное резервное копирование",
-    "unsupportedBackupFormat": "This backup was made by a newer or unsupported version of LNReader and cannot be restored.",
+    "unsupportedBackupFormat": "This backup was made by a newer or unsupported version of Riwayati and cannot be restored.",
     "noBackupFound": "Резервные копии не найдены",
     "options": {
       "title": "Содержимое резервной копии",
@@ -314,7 +314,7 @@
   "repositories": {
     "disable": "Отключить",
     "disableTitle": "Отключить репозиторий?",
-    "disableWarning": "LNReader больше не будет проверять обновления репозитория %{name}. Его расширения будут скрыты, если они не доступны в другом включённом репозитории. Установленные расширения останутся установленными.",
+    "disableWarning": "Riwayati больше не будет проверять обновления репозитория %{name}. Его расширения будут скрыты, если они не доступны в другом включённом репозитории. Установленные расширения останутся установленными.",
     "emptyMsg": "У вас нет репозиториев. Добавьте ваш первый репозиторий плагинов, чтобы начать работу.",
     "toggle": "Включить или отключить %{name} репозиторий"
   },

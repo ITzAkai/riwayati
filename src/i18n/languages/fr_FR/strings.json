@@ -38,7 +38,7 @@
     "recreateDBIndexesToast": "Index de la base de données recréés",
     "recreateDBIndexesDialogTitle": "Tous les index de la base de données seront recréés.\nCela peut prendre un certain temps.",
     "recreateDBIndexesDesc": "Recrée les index de la base de données. Cela peut améliorer les performances sur les appareils plus lents.",
-    "restartRequired": "Restart LNReader to apply this change.",
+    "restartRequired": "Restart Riwayati to apply this change.",
     "shareCrashLogs": "Share crash logs",
     "shareCrashLogsDescription": "Create a diagnostic report with app, device, plugin, exception, and app-accessible logcat information.",
     "shareCrashLogsFailed": "Failed to create crash logs."
@@ -177,7 +177,7 @@
       "backupInterruped": "Sauvegarde interrompue",
       "googleDriveBackup": "Sauvegarde sur Google Drive",
       "loadBackupsFailed": "Couldn't load backups: %{error}",
-      "permissionRequired": "Google Drive access is required. Sign in again and allow LNReader to access its Drive files.",
+      "permissionRequired": "Google Drive access is required. Sign in again and allow Riwayati to access its Drive files.",
       "prepareFailed": "Couldn't create the backup folder: %{error}",
       "restore": "Drive Restore",
       "restoreInterruped": "Drive Restore Interrupted",
@@ -187,7 +187,7 @@
     "googeDriveDesc": "Sauvegarde sur votre Google Drive",
     "invalidBackupFolder": "Dossier de sauvegarde invalide",
     "localBackup": "Sauvegarde locale",
-    "unsupportedBackupFormat": "This backup was made by a newer or unsupported version of LNReader and cannot be restored.",
+    "unsupportedBackupFormat": "This backup was made by a newer or unsupported version of Riwayati and cannot be restored.",
     "noBackupFound": "Aucune sauvegarde trouvée",
     "options": {
       "title": "Backup contents",
@@ -314,7 +314,7 @@
   "repositories": {
     "disable": "Disable",
     "disableTitle": "Disable repository?",
-    "disableWarning": "LNReader will stop checking %{name}. Its plugins will be hidden unless another enabled repository provides them. Installed plugins will remain installed.",
+    "disableWarning": "Riwayati will stop checking %{name}. Its plugins will be hidden unless another enabled repository provides them. Installed plugins will remain installed.",
     "emptyMsg": "You have no repositories. Add your first plugin repository to get started.",
     "toggle": "Toggle %{name} repository"
   },

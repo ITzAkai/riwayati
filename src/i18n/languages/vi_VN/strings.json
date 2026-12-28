@@ -38,7 +38,7 @@
     "recreateDBIndexesToast": "Đã tạo lại index DB",
     "recreateDBIndexesDialogTitle": "Toàn bộ index DB sẽ được tạo lại.\nSẽ tốn một chút thời gian.",
     "recreateDBIndexesDesc": "Tạo lại index DB. Có thể cải thiện hiệu suất trên các thiết bị yếu.",
-    "restartRequired": "Khởi động lại LNReader để áp dụng thay đổi này.",
+    "restartRequired": "Khởi động lại Riwayati để áp dụng thay đổi này.",
     "shareCrashLogs": "Chia sẻ log lỗi",
     "shareCrashLogsDescription": "Tạo báo cáo chuẩn đoán ứng dụng, thiết bị, plugin, lỗi và thông tin logcat app truy cập được.",
     "shareCrashLogsFailed": "Tạo log lỗi thất bại."
@@ -177,7 +177,7 @@
       "backupInterruped": "Sao lưu Drive Bị ngắt ngang",
       "googleDriveBackup": "Sao lưu qua Google Drive",
       "loadBackupsFailed": "Couldn't load backups: %{error}",
-      "permissionRequired": "Google Drive access is required. Sign in again and allow LNReader to access its Drive files.",
+      "permissionRequired": "Google Drive access is required. Sign in again and allow Riwayati to access its Drive files.",
       "prepareFailed": "Couldn't create the backup folder: %{error}",
       "restore": "Khôi phục qua Drive",
       "restoreInterruped": "Khôi phục Drive Bị ngắt ngang",
@@ -187,7 +187,7 @@
     "googeDriveDesc": "Sao lưu vào Google Drive của bạn",
     "invalidBackupFolder": "Thư mục sao lưu không hợp lệ",
     "localBackup": "Sao lưu Cục bộ",
-    "unsupportedBackupFormat": "This backup was made by a newer or unsupported version of LNReader and cannot be restored.",
+    "unsupportedBackupFormat": "This backup was made by a newer or unsupported version of Riwayati and cannot be restored.",
     "noBackupFound": "Không tìm thấy sao lưu",
     "options": {
       "title": "Sao lưu nội dung",
@@ -314,7 +314,7 @@
   "repositories": {
     "disable": "Tắt",
     "disableTitle": "Tắt nguồn lưu trữ?",
-    "disableWarning": "LNReader sẽ kiểm tra %{name}. Các plugin sẽ được ẩn cho tới nguồn lưu trữ khác cung cấp chúng. Plugin được cài đặt sẽ được giữ nguyên.",
+    "disableWarning": "Riwayati sẽ kiểm tra %{name}. Các plugin sẽ được ẩn cho tới nguồn lưu trữ khác cung cấp chúng. Plugin được cài đặt sẽ được giữ nguyên.",
     "emptyMsg": "Bạn không có nguồn lưu trữ. Thêm nguồn lưu trữ để bắt đầu.",
     "toggle": "Bật/tắt nguồn lưu trữ %{name}"
   },

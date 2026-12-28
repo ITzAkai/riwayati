@@ -30,25 +30,26 @@ function CustomBottomTabBar({
   const { reduceAppAnimations = false, liquidGlass = true } =
     useAppSettings();
   const glassBg = theme.isDark
-    ? 'rgba(22, 22, 26, 0.90)'
-    : 'rgba(248, 248, 252, 0.94)';
+    ? 'rgba(26, 26, 30, 0.72)'
+    : 'rgba(248, 248, 252, 0.80)';
   const glassBorder = theme.isDark
-    ? 'rgba(255, 255, 255, 0.13)'
-    : 'rgba(0, 0, 0, 0.08)';
+    ? 'rgba(255, 255, 255, 0.18)'
+    : 'rgba(0, 0, 0, 0.10)';
   const activePillBg = theme.isDark
-    ? 'rgba(255, 255, 255, 0.11)'
-    : 'rgba(0, 0, 0, 0.07)';
+    ? 'rgba(255, 255, 255, 0.14)'
+    : 'rgba(0, 0, 0, 0.08)';
   const inactiveIconColor = theme.isDark
-    ? 'rgba(255, 255, 255, 0.72)'
-    : 'rgba(18, 18, 22, 0.58)';
+    ? 'rgba(255, 255, 255, 0.78)'
+    : 'rgba(18, 18, 22, 0.62)';
 
   return (
     <View
+      pointerEvents="box-none"
       style={[
-        liquidGlass ? styles.outerWrapper : styles.classicWrapper,
+        liquidGlass ? styles.floatingOuter : styles.classicWrapper,
         {
           backgroundColor: liquidGlass
-            ? theme.background
+            ? 'transparent'
             : theme.surface2 || theme.surface,
           paddingBottom: Math.max(insets?.bottom || 0, 10),
         },
@@ -167,6 +168,14 @@ const styles = StyleSheet.create({
   },
   classicWrapper: {
     paddingTop: 6,
+  },
+  floatingOuter: {
+    bottom: 0,
+    left: 0,
+    paddingHorizontal: 14,
+    paddingTop: 6,
+    position: 'absolute',
+    right: 0,
   },
   outerWrapper: {
     paddingHorizontal: 14,

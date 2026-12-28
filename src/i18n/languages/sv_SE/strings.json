@@ -38,7 +38,7 @@
     "recreateDBIndexesToast": "Omarbetade DB-index",
     "recreateDBIndexesDialogTitle": "Alla DB-index kommer att återskapas.\nDetta kan ta ett tag.",
     "recreateDBIndexesDesc": "Återskapar DB-index. Detta kan förbättra prestandan på långsammare enheter.",
-    "restartRequired": "Starta om LNReader för att tillämpa denna ändring.",
+    "restartRequired": "Starta om Riwayati för att tillämpa denna ändring.",
     "shareCrashLogs": "Share crash logs",
     "shareCrashLogsDescription": "Create a diagnostic report with app, device, plugin, exception, and app-accessible logcat information.",
     "shareCrashLogsFailed": "Failed to create crash logs."
@@ -177,7 +177,7 @@
       "backupInterruped": "Drive Återställning Avbruten",
       "googleDriveBackup": "Säkerhetskopiering till Google Drive",
       "loadBackupsFailed": "Couldn't load backups: %{error}",
-      "permissionRequired": "Google Drive access is required. Sign in again and allow LNReader to access its Drive files.",
+      "permissionRequired": "Google Drive access is required. Sign in again and allow Riwayati to access its Drive files.",
       "prepareFailed": "Couldn't create the backup folder: %{error}",
       "restore": "Drive Återställ",
       "restoreInterruped": "Drive Återställning Avbruten",
@@ -187,7 +187,7 @@
     "googeDriveDesc": "Säkerhetskopiera till din Google Drive",
     "invalidBackupFolder": "Ogiltig säkerhetskopieringsmapp",
     "localBackup": "Lokal säkerhetskopia",
-    "unsupportedBackupFormat": "This backup was made by a newer or unsupported version of LNReader and cannot be restored.",
+    "unsupportedBackupFormat": "This backup was made by a newer or unsupported version of Riwayati and cannot be restored.",
     "noBackupFound": "Ingen säkerhetskopia hittades",
     "options": {
       "title": "Säkerhetskopiera innehåll",
@@ -314,7 +314,7 @@
   "repositories": {
     "disable": "Inaktivera",
     "disableTitle": "Inaktivera utvecklingskatalogen?",
-    "disableWarning": "LNReader kommer att sluta kontrollera %{name}. Dess tillägg kommer att döljas om inte en annan aktiverad utvecklingskatalog ger dem. Installerade tillägg kommer att förbli installerade.",
+    "disableWarning": "Riwayati kommer att sluta kontrollera %{name}. Dess tillägg kommer att döljas om inte en annan aktiverad utvecklingskatalog ger dem. Installerade tillägg kommer att förbli installerade.",
     "emptyMsg": "Du har inga utvecklingskataloger. Lägg till ditt första tillägg för att komma igång.",
     "toggle": "Växla %{name} utvecklingskatalog"
   },

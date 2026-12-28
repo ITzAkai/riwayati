@@ -38,7 +38,7 @@
     "recreateDBIndexesToast": "Índices de la Base de Datos Recreados",
     "recreateDBIndexesDialogTitle": "Todos los índices de la base de datos serán Recreados. Esto puede tomar un tiempo.",
     "recreateDBIndexesDesc": "Recrea los índices de la Base de Datos. Esto puede mejorar el rendimiento en dispositivos más lentos.",
-    "restartRequired": "Restart LNReader to apply this change.",
+    "restartRequired": "Restart Riwayati to apply this change.",
     "shareCrashLogs": "Share crash logs",
     "shareCrashLogsDescription": "Create a diagnostic report with app, device, plugin, exception, and app-accessible logcat information.",
     "shareCrashLogsFailed": "Failed to create crash logs."
@@ -177,7 +177,7 @@
       "backupInterruped": "Drive Backup Interrupted",
       "googleDriveBackup": "Copia de Seguridad de Google Drive",
       "loadBackupsFailed": "Couldn't load backups: %{error}",
-      "permissionRequired": "Google Drive access is required. Sign in again and allow LNReader to access its Drive files.",
+      "permissionRequired": "Google Drive access is required. Sign in again and allow Riwayati to access its Drive files.",
       "prepareFailed": "Couldn't create the backup folder: %{error}",
       "restore": "Recuperación del Disco",
       "restoreInterruped": "Drive Restore Interrupted",
@@ -187,7 +187,7 @@
     "googeDriveDesc": "Realizar copia de seguridad a tu Google Drive",
     "invalidBackupFolder": "Carpeta para Copia de seguridad inválida",
     "localBackup": "Local Backup",
-    "unsupportedBackupFormat": "This backup was made by a newer or unsupported version of LNReader and cannot be restored.",
+    "unsupportedBackupFormat": "This backup was made by a newer or unsupported version of Riwayati and cannot be restored.",
     "noBackupFound": "No se encontró ninguna copia de seguridad",
     "options": {
       "title": "Backup contents",
@@ -314,7 +314,7 @@
   "repositories": {
     "disable": "Deshabilitar",
     "disableTitle": "¿Desactivar repositorio?",
-    "disableWarning": "LNReader dejará de buscar actualizaciones en %{name}. Sus plugins se ocultarán a menos que otro repositorio activo los proporcione. Los plugins instalados permanecerán instalados.",
+    "disableWarning": "Riwayati dejará de buscar actualizaciones en %{name}. Sus plugins se ocultarán a menos que otro repositorio activo los proporcione. Los plugins instalados permanecerán instalados.",
     "emptyMsg": "No tienes repositorios. Añade tu primer repositorio de plugins para empezar.",
     "toggle": "Alternar repositorio %{name}"
   },
