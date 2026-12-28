@@ -277,24 +277,26 @@ const ReaderBottomSheetV2: React.FC<ReaderBottomSheetV2Props> = ({
     (props: any) => (
       <TopTabBar
         {...props}
-        indicatorStyle={{ backgroundColor: theme.primary }}
-        style={[
-          styles.tabBar,
-          {
-            backgroundColor: tabHeaderColor,
-            borderBottomColor: theme.outlineVariant,
-          },
-        ]}
+        style={styles.tabBar}
         inactiveColor={theme.onSurfaceVariant}
-        activeColor={theme.primary}
+        activeColor={theme.onSurface}
         pressColor={Color(theme.primary).alpha(0.12).string()}
       />
     ),
-    [theme, tabHeaderColor],
+    [theme],
   );
 
-  const renderLabel = useCallback(({ route, color }: TabViewLabelProps) => {
-    return <Text style={{ color }}>{route.title}</Text>;
+  const renderLabel = useCallback(({ route, color, focused }: TabViewLabelProps) => {
+    return (
+      <Text
+        style={[
+          styles.tabLabel,
+          { color, fontWeight: focused ? '700' : '500' },
+        ]}
+      >
+        {route.title}
+      </Text>
+    );
   }, []);
 
   return (
@@ -331,8 +333,11 @@ const styles = StyleSheet.create({
     paddingTop: 8,
   },
   tabBar: {
-    borderBottomWidth: 0.5,
     elevation: 0,
+    marginTop: 6,
+  },
+  tabLabel: {
+    fontSize: 14,
   },
   flex: { flex: 1 },
 });

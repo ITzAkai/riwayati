@@ -33,8 +33,8 @@ const TopTabBar = <T extends Route>({
       tabStyle={[styles.tab, tabStyle]}
       indicatorStyle={[
         styles.pillIndicator,
-        { backgroundColor: activePillBg },
         indicatorStyle,
+        { backgroundColor: activePillBg },
       ]}
     />
   );
@@ -54,11 +54,13 @@ const styles = StyleSheet.create({
   tab: {
     minHeight: 38,
     paddingVertical: 6,
+    zIndex: 1,
   },
   pillIndicator: {
     height: '100%',
     borderRadius: 999,
     top: 0,
+    zIndex: 0,
   },
 });
 
