@@ -4,14 +4,14 @@
 
 <br />
 
-[![Build Riwayati iOS IPA](https://github.com/ITzAkai/lnreader-ios/actions/workflows/build-my-ios-ipa.yml/badge.svg)](https://github.com/ITzAkai/lnreader-ios/actions/workflows/build-my-ios-ipa.yml)
+[![Build Riwayati iOS IPA](https://github.com/ITzAkai/riwayati/actions/workflows/build-my-ios-ipa.yml/badge.svg)](https://github.com/ITzAkai/riwayati/actions/workflows/build-my-ios-ipa.yml)
 ![Platform](https://img.shields.io/badge/platform-iOS%20%7C%20iPadOS-0A84FF?style=flat-square&logo=apple&logoColor=white)
 ![Build](https://img.shields.io/badge/build-unsigned%20IPA%20(no%20Mac)-111827?style=flat-square&logo=githubactions&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/license-MIT-34D399?style=flat-square)](LICENSE)
 
 **Riwayati (`رواياتي`) — a dedicated iOS light novel reader with Arabic TTS, custom open-book identity, and automated unsigned `.ipa` builds on GitHub Actions.**
 
-[Download Latest IPA](https://github.com/ITzAkai/lnreader-ios/actions/workflows/build-my-ios-ipa.yml) · [Features](#-whats-inside) · [Install on iPhone](#-install-on-iphone) · [العربية](#-النسخة-العربية)
+[Download Latest IPA](https://github.com/ITzAkai/riwayati/actions/workflows/build-my-ios-ipa.yml) · [Features](#-whats-inside) · [Install on iPhone](#-install-on-iphone) · [العربية](#-النسخة-العربية)
 
 </div>
 
@@ -34,7 +34,7 @@
 
 ## 📲 Install on iPhone
 
-1. Open the **[Actions](https://github.com/ITzAkai/lnreader-ios/actions/workflows/build-my-ios-ipa.yml)** tab.
+1. Open the **[Actions](https://github.com/ITzAkai/riwayati/actions/workflows/build-my-ios-ipa.yml)** tab.
 2. Click the latest green **`Build Riwayati iOS IPA`** run.
 3. Scroll to **Artifacts** and download **`Riwayati-iOS-unsigned-ipa`**.
 4. Unzip it to extract **`Riwayati-...-unsigned.ipa`**.
@@ -76,7 +76,7 @@ Open the reader bottom sheet → **TTS tab** and choose your voice:
 - **بناء سحابي سريع:** سير عمل مستقل مع حفظ ذاكرة Xcode المؤقتة بين البناءات لتسريع التجميع.
 
 ### 📲 طريقة التثبيت على الآيفون
-1. افتح تبويب **[Actions](https://github.com/ITzAkai/lnreader-ios/actions/workflows/build-my-ios-ipa.yml)**.
+1. افتح تبويب **[Actions](https://github.com/ITzAkai/riwayati/actions/workflows/build-my-ios-ipa.yml)**.
 2. ادخل على آخر بناء ناجح **`Build Riwayati iOS IPA`**.
 3. من قسم **Artifacts** حمّل **`Riwayati-iOS-unsigned-ipa`** وفك الضغط عنه للحصول على ملف **`.ipa`**.
 4. ثبّته على آيفونك باستخدام **Sideloadly** أو **AltStore** (بحساب Apple ID مجاني).
