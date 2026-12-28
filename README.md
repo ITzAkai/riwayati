@@ -12,7 +12,7 @@
 **A dedicated iOS edition of LNReader with Arabic TTS, iOS-specific fixes, and automated unsigned `.ipa` builds on GitHub Actions.**<br />
 Maintained by **[ITzAkai](https://github.com/ITzAkai)** — no Mac, no Xcode, and no paid Apple Developer account required.
 
-[Download Latest IPA](https://github.com/ITzAkai/lnreader-ios/actions/workflows/build-my-ios-ipa.yml) · [Features](#-whats-inside) · [Install on iPhone](#-install-on-iphone) · [Build Your Own](#-trigger-a-new-build)
+[Download Latest IPA](https://github.com/ITzAkai/lnreader-ios/actions/workflows/build-my-ios-ipa.yml) · [Features](#-whats-inside) · [Install on iPhone](#-install-on-iphone) · [العربية](#-النسخة-العربية)
 
 </div>
 
@@ -56,6 +56,32 @@ Open the reader bottom sheet → **TTS tab** and choose your voice:
 
 - Push any commit to `main`, **or**
 - Open **Actions → Build My LNReader iOS IPA → Run workflow**.
+
+---
+
+<div dir="rtl">
+
+## 🇸🇦 النسخة العربية
+
+**LNReader iOS** هي نسخة مخصصة لنظام **iOS و iPadOS** من قارئ الروايات الخفيفة **LNReader**، بإشراف **[ITzAkai](https://github.com/ITzAkai)**. تتميز بدعم كامل لقراءة الفصول العربية بالصوت، وإصلاحات خاصة بالآيفون، وبناء ملفات **`.ipa` غير موقّعة** تلقائياً عبر **GitHub Actions** — **بدون ماك، بدون Xcode، وبدون حساب مطوّر أبل مدفوع.**
+
+### ✨ أبرز المميزات
+- **قراءة صوتية عربية (3 خيارات):**
+  - **صوت iOS العربي التلقائي:** يعمل أوفلاين ويتم اختياره تلقائياً للفصول العربية حتى لو لغة جهازك إنجليزية.
+  - **أصوات Google WaveNet:** ضع مفتاح Google API الخاص بك لقراءة عربية طبيعية مع حد أمان للباقة المجانية ورجوع تلقائي لصوت الآيفون عند أي خطأ.
+  - **SILMA على جهازك:** اربط التطبيق بخادم SILMA يعمل على كمبيوترك الشخصي لقراءة الفصول العربية محلياً.
+- **خصوصية كاملة:** مفتاح `GOOGLE_TTS_KEY` وعنوان `SILMA_TTS_URL` يُحفظان محلياً على هاتفك فقط ويُستثنيان من النسخ الاحتياطي.
+- **إصلاحات خاصة بـ iOS:** إصلاح مسار قاعدة بيانات SQLite عند التشغيل، دعم تسجيل الدخول بـ **Google Drive**، وحفظ الصور عبر منتقي الملفات الرسمي في iOS.
+- **بناء سحابي سريع:** سير عمل مستقل مع حفظ ذاكرة Xcode المؤقتة بين البناءات لتسريع التجميع.
+
+### 📲 طريقة التثبيت على الآيفون
+1. افتح تبويب **[Actions](https://github.com/ITzAkai/lnreader-ios/actions/workflows/build-my-ios-ipa.yml)**.
+2. ادخل على آخر بناء ناجح **`Build My LNReader iOS IPA`**.
+3. من قسم **Artifacts** حمّل **`LNReader-my-unsigned-ipa`** وفك الضغط عنه للحصول على ملف **`.ipa`**.
+4. ثبّته على آيفونك باستخدام **Sideloadly** أو **AltStore** (بحساب Apple ID مجاني).
+5. من إعدادات الآيفون: فعّل الوثوق بالتطبيق من **الإعدادات ← عام ← VPN وإدارة الجهاز** (وفعّل **Developer Mode** إذا طُلب منك).
+
+</div>
 
 ---
 
