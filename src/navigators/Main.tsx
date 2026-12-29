@@ -32,6 +32,8 @@ import BrowseSettings from '../screens/browse/settings/BrowseSettings';
 import PluginDetailsScreen from '../screens/browse/PluginDetailsScreen';
 import WebviewScreen from '@screens/WebviewScreen/WebviewScreen';
 import UpcomingScreen from '@screens/upcoming/UpcomingScreen';
+import PdfReaderScreen from '@screens/pdf/PdfReaderScreen';
+import PdfStoreScreen from '@screens/pdf/PdfStoreScreen';
 import { RootStackParamList } from './types';
 import { useMMKVBoolean } from 'react-native-mmkv';
 import OnboardingScreen from '@screens/onboarding/OnboardingScreen';
@@ -160,6 +162,8 @@ const MainNavigator = () => {
           <Stack.Screen name="MigrateNovel" component={MigrateNovel} />
           <Stack.Screen name="WebviewScreen" component={WebviewScreen} />
           <Stack.Screen name="Upcoming" component={UpcomingScreen} />
+          <Stack.Screen name="PdfStore" component={PdfStoreScreen} />
+          <Stack.Screen name="PdfReader" component={PdfReaderScreen} />
         </Stack.Navigator>
       </LibraryContextProvider>
     </NavigationContainer>

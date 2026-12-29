@@ -100,7 +100,7 @@ object BackgroundTaskScheduler {
             return null
         }
 
-        val filename = "lnreader_backup_${System.currentTimeMillis()}.zip"
+        val filename = "riwayati_backup_${System.currentTimeMillis()}.zip"
         val destination = if (directoryUri != null) {
             val treeUri = Uri.parse(directoryUri)
             val documentId = DocumentsContract.getTreeDocumentId(treeUri)

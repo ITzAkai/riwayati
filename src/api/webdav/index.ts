@@ -7,7 +7,9 @@ import type {
   WebDavConfig,
 } from './types';
 
-export const DEFAULT_WEBDAV_REMOTE_PATH = '/LNReader';
+export const DEFAULT_WEBDAV_REMOTE_PATH = '/Riwayati';
+/** Default before the rename; still listed so older backups stay restorable. */
+const LEGACY_DEFAULT_WEBDAV_REMOTE_PATH = '/LNReader';
 
 const encodeUtf8Base64 = (value: string): string =>
   btoa(
@@ -126,11 +128,10 @@ const parseTimestamp = (value?: string): number => {
   return Number.isNaN(parsed) ? 0 : parsed;
 };
 
-export const listBackups = async (
-  config: WebDavConfig,
-): Promise<WebDavBackupItem[]> => {
-  const client = createWebDavClient(config);
-  const targetPath = normalizeRemotePath(config.remotePath);
+const readDirectory = async (
+  client: ReturnType<typeof createWebDavClient>,
+  targetPath: string,
+): Promise<FileStat[]> => {
   let rawContents: FileStat[] | { data: FileStat[] };
   try {
     rawContents = await client.getDirectoryContents(targetPath);
@@ -140,9 +141,29 @@ export const listBackups = async (
     }
     throw error;
   }
-  const items: FileStat[] = Array.isArray(rawContents)
+  return Array.isArray(rawContents)
     ? rawContents
     : (rawContents as { data: FileStat[] }).data;
+};
+
+export const listBackups = async (
+  config: WebDavConfig,
+): Promise<WebDavBackupItem[]> => {
+  const client = createWebDavClient(config);
+  const targetPath = normalizeRemotePath(config.remotePath);
+  const items = [...(await readDirectory(client, targetPath))];
+  if (targetPath === DEFAULT_WEBDAV_REMOTE_PATH) {
+    try {
+      items.push(
+        ...(await readDirectory(client, LEGACY_DEFAULT_WEBDAV_REMOTE_PATH)),
+      );
+    } catch (error: any) {
+      // The account may only have access to the current folder.
+      if (error?.status !== 403) {
+        throw error;
+      }
+    }
+  }
   return items
     .filter(
       item =>

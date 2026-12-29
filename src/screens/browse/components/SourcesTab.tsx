@@ -5,6 +5,9 @@ import {
   LegendListRenderItemProps,
 } from '@legendapp/list/react-native';
 
+import MaterialCommunityIcons from '@react-native-vector-icons/material-design-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 import { EmptyView, IconButtonV2 } from '@components';
 import {
   useBrowseSettings,
@@ -106,8 +109,50 @@ const SourceRow = memo(
   ),
 );
 
+const PdfStoreRow = ({
+  onPress,
+  theme,
+}: {
+  onPress: () => void;
+  theme: ThemeColors;
+}) => (
+  <Pressable
+    accessibilityLabel={`${getString('browse')} ${getString('pdfScreen.storeTitle')}`}
+    accessibilityRole="button"
+    android_ripple={{ color: theme.rippleColor }}
+    onPress={onPress}
+    style={styles.sourceRow}
+  >
+    <View
+      style={[
+        styles.icon,
+        styles.pdfIcon,
+        { backgroundColor: theme.surfaceContainerHigh ?? theme.surface },
+      ]}
+    >
+      <MaterialCommunityIcons
+        name="file-pdf-box"
+        size={28}
+        color={theme.primary}
+      />
+    </View>
+    <View style={styles.details}>
+      <Text numberOfLines={1} style={[styles.name, { color: theme.onSurface }]}>
+        {getString('pdfScreen.storeTitle')}
+      </Text>
+      <Text
+        numberOfLines={1}
+        style={[styles.description, { color: theme.onSurfaceVariant }]}
+      >
+        {getString('pdfScreen.storeDesc')}
+      </Text>
+    </View>
+  </Pressable>
+);
+
 export const SourcesTab = memo(
   ({ navigation, onOpenPlugins, searchText, theme }: SourcesTabProps) => {
+    const { bottom } = useSafeAreaInsets();
     const installedPlugins = useFilteredInstalledPlugins();
     const lastUsedPluginId = useLastUsedPluginId();
     const pinnedPlugins = usePinnedPlugins();
@@ -197,6 +242,15 @@ export const SourcesTab = memo(
           );
         }
 
+        if (item.type === 'pdfStore') {
+          return (
+            <PdfStoreRow
+              onPress={() => navigation.navigate('PdfStore')}
+              theme={theme}
+            />
+          );
+        }
+
         if (item.type === 'empty') {
           return (
             <View style={styles.inlineEmpty}>
@@ -242,7 +296,7 @@ export const SourcesTab = memo(
           />
         }
         contentContainerStyle={[
-          styles.listContent,
+          { paddingBottom: bottom + 24 },
           !entries.length ? styles.emptyList : undefined,
         ]}
         recycleItems
@@ -275,9 +329,6 @@ const styles = StyleSheet.create({
   emptyList: {
     flexGrow: 1,
   },
-  listContent: {
-    paddingBottom: 104,
-  },
   inlineEmpty: {
     height: 240,
   },
@@ -289,6 +340,10 @@ const styles = StyleSheet.create({
   latestText: {
     fontSize: 14,
     fontWeight: '600',
+  },
+  pdfIcon: {
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   name: {
     fontSize: 14,

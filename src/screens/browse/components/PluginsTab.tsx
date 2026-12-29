@@ -10,6 +10,7 @@ import {
 import type { LegendListRenderItemProps } from '@legendapp/list/react-native';
 import { AnimatedLegendList } from '@legendapp/list/reanimated';
 import MaterialCommunityIcons from '@react-native-vector-icons/material-design-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, EmptyView, IconButtonV2 } from '@components';
 import { FastScrollbar, useFastScrollMetrics } from '@components/FastScrollbar';
@@ -153,6 +154,7 @@ const PluginRow = memo(
 
 const PluginsTabContent = memo(
   ({ navigation, searchText, theme }: PluginsTabProps) => {
+    const { bottom } = useSafeAreaInsets();
     const installedPlugins = useInstalledPlugins();
     const availablePlugins = useFilteredAvailablePlugins();
     const { installPlugin, refreshPlugins, updatePlugin } = usePluginActions();
@@ -389,7 +391,7 @@ const PluginsTabContent = memo(
             />
           }
           contentContainerStyle={[
-            styles.listContent,
+            { paddingBottom: bottom + 24 },
             !entries.length ? styles.emptyList : undefined,
           ]}
           recycleItems
@@ -439,9 +441,6 @@ const styles = StyleSheet.create({
   },
   listContainer: {
     flex: 1,
-  },
-  listContent: {
-    paddingBottom: 104,
   },
   repositoryNotice: {
     alignItems: 'center',

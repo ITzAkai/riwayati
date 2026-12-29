@@ -117,7 +117,7 @@ const BackupSettings = ({ navigation }: BackupSettingsScreenProps) => {
   const chooseLocalBackupDestination = async () => {
     closeBackupOptions();
     try {
-      const filename = `lnreader_backup_${dayjs().format(
+      const filename = `riwayati_backup_${dayjs().format(
         'YYYY-MM-DD_HH_mm',
       )}.zip`;
       const destinationUri = await NativeFile.createDocument(

@@ -1,5 +1,12 @@
 import { useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, View, Appearance, Alert } from 'react-native';
+import {
+  ScrollView,
+  StyleSheet,
+  View,
+  Appearance,
+  Alert,
+  Platform,
+} from 'react-native';
 
 import { ThemePicker } from '@components/ThemePicker/ThemePicker';
 import type { SegmentedControlOption } from '@components/SegmentedControl';
@@ -57,7 +64,6 @@ const AppearanceSettings = ({ navigation }: AppearanceSettingsScreenProps) => {
   const {
     showHistoryTab,
     showUpdatesTab,
-    showDownloadsTab = true,
     showLabelsInNav,
     liquidGlass = true,
     hideBackdrop,
@@ -377,24 +383,20 @@ const AppearanceSettings = ({ navigation }: AppearanceSettingsScreenProps) => {
               }
               theme={theme}
             />
-            <List.Divider theme={theme} />
-            <SettingSwitch
-              label="Show Downloads in nav"
-              value={showDownloadsTab}
-              onPress={() =>
-                setAppSettings({ showDownloadsTab: !showDownloadsTab })
-              }
-              theme={theme}
-            />
-            <List.Divider theme={theme} />
-            <SettingSwitch
-              label={getString('appearanceScreen.alwaysShowNavLabels')}
-              value={showLabelsInNav}
-              onPress={() =>
-                setAppSettings({ showLabelsInNav: !showLabelsInNav })
-              }
-              theme={theme}
-            />
+            {/* Apple's tab bar always shows its labels. */}
+            {Platform.OS !== 'ios' ? (
+              <>
+                <List.Divider theme={theme} />
+                <SettingSwitch
+                  label={getString('appearanceScreen.alwaysShowNavLabels')}
+                  value={showLabelsInNav}
+                  onPress={() =>
+                    setAppSettings({ showLabelsInNav: !showLabelsInNav })
+                  }
+                  theme={theme}
+                />
+              </>
+            ) : null}
           </View>
         </List.Section>
       </ScrollView>

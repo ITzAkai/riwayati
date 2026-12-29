@@ -51,14 +51,14 @@ jest.mock('@hooks/persisted', () => {
 });
 
 jest.mock('@api/webdav', () => ({
-  DEFAULT_WEBDAV_REMOTE_PATH: '/LNReader',
+  DEFAULT_WEBDAV_REMOTE_PATH: '/Riwayati',
   testConnection: jest.fn(),
   listBackups: jest.fn(),
   deleteBackup: jest.fn(),
 }));
 
 jest.mock('@api/drive', () => ({
-  DRIVE_ROOT_FOLDER_NAME: 'LNReader',
+  DRIVE_ROOT_FOLDER_NAME: 'Riwayati',
   getBackups: jest.fn(),
   makeDir: jest.fn(),
 }));
@@ -72,7 +72,7 @@ jest.mock('@react-native-google-signin/google-signin', () => ({
 }));
 
 jest.mock('@api/s3', () => ({
-  DEFAULT_S3_PREFIX: 'LNReader/',
+  DEFAULT_S3_PREFIX: 'Riwayati/',
   DEFAULT_S3_REGION: 'us-east-1',
   testConnection: jest.fn(),
   listBackups: jest.fn(),
@@ -150,7 +150,7 @@ describe('GoogleDriveModal', () => {
   it('prepares the named Drive folder before queuing the selected contents', async () => {
     jest
       .mocked(driveApi.makeDir)
-      .mockResolvedValueOnce({ ...folder, id: 'root', name: 'LNReader' })
+      .mockResolvedValueOnce({ ...folder, id: 'root', name: 'Riwayati' })
       .mockResolvedValueOnce(folder);
     render(
       <GoogleDriveModal visible theme={testTheme} closeModal={closeModal} />,
@@ -176,7 +176,7 @@ describe('GoogleDriveModal', () => {
         },
       });
     });
-    expect(driveApi.makeDir).toHaveBeenNthCalledWith(1, 'LNReader');
+    expect(driveApi.makeDir).toHaveBeenNthCalledWith(1, 'Riwayati');
     expect(driveApi.makeDir).toHaveBeenNthCalledWith(
       2,
       'my-backup.backup',
@@ -239,7 +239,7 @@ describe('WebDavModal', () => {
       expect(saveConfig).toHaveBeenCalledWith(
         expect.objectContaining({
           url: 'https://dav.example.com',
-          remotePath: '/LNReader',
+          remotePath: '/Riwayati',
         }),
       );
       expect(screen.getByText('Restore')).toBeTruthy();

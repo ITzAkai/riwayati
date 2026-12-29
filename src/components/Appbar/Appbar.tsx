@@ -1,9 +1,9 @@
 import React from 'react';
-import { Pressable, StatusBar, StyleSheet, View } from 'react-native';
+import { StatusBar, StyleSheet, View } from 'react-native';
 import { Appbar as PaperAppbar } from 'react-native-paper';
-import Icon from '@react-native-vector-icons/material-design-icons';
 import { ThemeColors } from '../../theme/types';
-import { LiquidGlassBackground } from '../../../modules/native-glass';
+import { GlassButton } from '../LiquidGlass';
+import { getString } from '@i18n/translations';
 
 interface AppbarProps {
   title: string;
@@ -20,13 +20,6 @@ const Appbar: React.FC<AppbarProps> = ({
   mode = 'large',
   children,
 }) => {
-  const glassFill = theme.isDark
-    ? 'rgba(255, 255, 255, 0.08)'
-    : 'rgba(0, 0, 0, 0.06)';
-  const glassBorder = theme.isDark
-    ? 'rgba(255, 255, 255, 0.14)'
-    : 'rgba(0, 0, 0, 0.08)';
-
   const effectiveMode = handleGoBack && mode === 'large' ? 'small' : mode;
 
   return (
@@ -37,25 +30,14 @@ const Appbar: React.FC<AppbarProps> = ({
     >
       {handleGoBack && (
         <View style={styles.backWrapper}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Back"
+          <GlassButton
+            accessibilityLabel={getString('common.back')}
+            icon="chevron-left"
+            iconSize={26}
             onPress={handleGoBack}
-            style={({ pressed }) => [
-              styles.backCircle,
-              {
-                borderColor: glassBorder,
-                opacity: pressed ? 0.65 : 1,
-              },
-            ]}
-          >
-            <LiquidGlassBackground
-              cornerRadius={20}
-              isDark={theme.isDark}
-              interactive={true}
-            />
-            <Icon name="chevron-left" size={26} color={theme.onSurface} />
-          </Pressable>
+            size={40}
+            theme={theme}
+          />
         </View>
       )}
       <PaperAppbar.Content
@@ -80,15 +62,6 @@ const styles = StyleSheet.create({
   backWrapper: {
     marginLeft: 12,
     marginRight: 4,
-  },
-  backCircle: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    borderWidth: StyleSheet.hairlineWidth,
-    overflow: 'hidden',
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   title: {
     fontWeight: '700',

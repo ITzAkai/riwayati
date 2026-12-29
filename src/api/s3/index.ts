@@ -8,7 +8,9 @@ import type {
   S3TransferProgressCallback,
 } from './types';
 
-export const DEFAULT_S3_PREFIX = 'LNReader/';
+export const DEFAULT_S3_PREFIX = 'Riwayati/';
+/** Default before the rename; still listed so older backups stay restorable. */
+const LEGACY_DEFAULT_S3_PREFIX = 'LNReader/';
 export const DEFAULT_S3_REGION = 'us-east-1';
 
 export const normalizeS3Prefix = (prefix?: string): string => {
@@ -89,10 +91,10 @@ export const testConnection = async (config: S3Config): Promise<void> => {
   parseListObjectsV2Xml(body);
 };
 
-export const listBackups = async (
+const listPrefix = async (
   config: S3Config,
+  prefix: string,
 ): Promise<S3BackupItem[]> => {
-  const prefix = normalizeS3Prefix(config.prefix);
   const backups: S3BackupItem[] = [];
   let continuationToken: string | undefined;
   const seenTokens = new Set<string>();
@@ -149,6 +151,25 @@ export const listBackups = async (
       continuationToken = undefined;
     }
   } while (continuationToken);
+
+  return backups;
+};
+
+export const listBackups = async (
+  config: S3Config,
+): Promise<S3BackupItem[]> => {
+  const prefix = normalizeS3Prefix(config.prefix);
+  const backups = await listPrefix(config, prefix);
+  if (prefix === DEFAULT_S3_PREFIX) {
+    try {
+      backups.push(...(await listPrefix(config, LEGACY_DEFAULT_S3_PREFIX)));
+    } catch (error) {
+      // Credentials may be scoped to the current prefix only.
+      if (!(error instanceof Error && error.message.includes('(403)'))) {
+        throw error;
+      }
+    }
+  }
 
   return backups.sort((a, b) => {
     const timeDiff =

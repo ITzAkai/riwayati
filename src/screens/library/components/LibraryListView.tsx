@@ -24,6 +24,7 @@ interface Props {
   historyByNovelId: Map<number, History>;
   showContinueReadingButton: boolean;
   navigation: LibraryScreenProps['navigation'];
+  onOpenNovel: (novel: NovelInfo) => void;
   pickAndImport: () => void;
 }
 
@@ -32,6 +33,7 @@ export const LibraryView: React.FC<Props> = ({
   categoryName,
   pickAndImport,
   navigation,
+  onOpenNovel,
   novels,
   pinnedIds,
   historyByNovelId,
@@ -41,16 +43,6 @@ export const LibraryView: React.FC<Props> = ({
   const { selectedIdsSet, hasSelection, toggleSelection } =
     useSelectionContext();
   const isLocalCategory = categoryId === BUILT_IN_CATEGORY_IDS.local;
-
-  const onNavigate = useCallback(
-    (item: NovelInfo) => {
-      navigation.navigate('ReaderStack', {
-        screen: 'Novel',
-        params: item,
-      });
-    },
-    [navigation],
-  );
 
   const onContinueReading = useCallback(
     (item: NovelInfo, chapter: History) => {
@@ -86,7 +78,7 @@ export const LibraryView: React.FC<Props> = ({
         isPinned={pinnedIds.has(item.id)}
         hasSelection={hasSelection}
         onSelect={toggleSelection}
-        onNavigate={onNavigate}
+        onNavigate={onOpenNovel}
         onContinueReading={onContinueReading}
         lastReadChapter={historyByNovelId.get(item.id)}
         showContinueReadingButton={showContinueReadingButton}
@@ -99,7 +91,7 @@ export const LibraryView: React.FC<Props> = ({
       pinnedIds,
       hasSelection,
       toggleSelection,
-      onNavigate,
+      onOpenNovel,
       onContinueReading,
       historyByNovelId,
       showContinueReadingButton,

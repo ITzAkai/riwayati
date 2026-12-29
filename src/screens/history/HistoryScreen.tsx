@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { StyleSheet, SectionList, Text } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   EmptyView,
@@ -24,6 +25,7 @@ import { formatDate } from '@utils/dateFormat';
 
 const HistoryScreen = ({ navigation }: HistoryScreenProps) => {
   const theme = useTheme();
+  const { bottom } = useSafeAreaInsets();
   const { dateFormat = 'default', relativeTimestamps = true } =
     useAppSettings();
   const {
@@ -118,7 +120,10 @@ const HistoryScreen = ({ navigation }: HistoryScreenProps) => {
       ) : (
         <>
           <SectionList
-            contentContainerStyle={styles.listContainer}
+            contentContainerStyle={[
+              styles.listContainer,
+              { paddingBottom: bottom + 24 },
+            ]}
             sections={groupHistoryByDate(displayedHistory)}
             keyExtractor={(item, index) => 'history' + index}
             renderSectionHeader={({ section: { date } }) => (

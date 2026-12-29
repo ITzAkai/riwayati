@@ -67,7 +67,6 @@ export interface AppSettings {
 
   showHistoryTab: boolean;
   showUpdatesTab: boolean;
-  showDownloadsTab?: boolean;
   showLabelsInNav: boolean;
   liquidGlass?: boolean;
   useFabForContinueReading: boolean;
@@ -323,7 +322,6 @@ const initialAppSettings: AppSettings = {
 
   showHistoryTab: true,
   showUpdatesTab: true,
-  showDownloadsTab: true,
   showLabelsInNav: false,
   liquidGlass: true,
   useFabForContinueReading: false,

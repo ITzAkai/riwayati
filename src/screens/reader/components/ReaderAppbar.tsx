@@ -16,7 +16,7 @@ import { useNovelLayout } from '@screens/novel/NovelContext';
 import ReaderSearchbar from './ReaderSearchbar';
 import { ReaderSearchResult } from '../types';
 import { getString } from '@i18n/translations';
-import { LiquidGlassBackground } from '../../../../modules/native-glass';
+import { LiquidGlass } from '@components/LiquidGlass';
 
 interface ReaderAppbarProps {
   theme: ThemeColors;
@@ -61,9 +61,6 @@ const ReaderAppbar = ({
   const { statusBarHeight } = useNovelLayout();
   const [menuVisible, setMenuVisible] = useState(false);
 
-  const glassBorder = theme.isDark
-    ? 'rgba(255, 255, 255, 0.22)'
-    : 'rgba(0, 0, 0, 0.10)';
   const iconColor = theme.isDark ? '#FFFFFF' : theme.onSurface;
 
   const runMenuAction = useCallback((action: () => void) => {
@@ -126,12 +123,11 @@ const ReaderAppbar = ({
       ]}
     >
       <View style={styles.appbar}>
-        <View style={[styles.circlePill, { borderColor: glassBorder }]}>
-          <LiquidGlassBackground
-            cornerRadius={22}
-            isDark={theme.isDark}
-            interactive={true}
-          />
+        <LiquidGlass
+          cornerRadius={22}
+          isDark={theme.isDark}
+          style={styles.circlePill}
+        >
           <IconButtonV2
             name="chevron-left"
             onPress={goBack}
@@ -140,40 +136,39 @@ const ReaderAppbar = ({
             padding={8}
             theme={theme}
           />
-        </View>
+        </LiquidGlass>
 
         <Pressable
           accessibilityLabel={getString('common.chapters')}
           onPress={onOpenChapters}
-          style={({ pressed }) => [
-            styles.centerPill,
-            { borderColor: glassBorder, opacity: pressed ? 0.72 : 1 },
-          ]}
+          style={styles.centerSlot}
         >
-          <LiquidGlassBackground
+          <LiquidGlass
             cornerRadius={22}
             isDark={theme.isDark}
-            interactive={true}
-          />
-          <Text
-            style={[styles.chapterTitle, { color: iconColor }]}
-            numberOfLines={1}
+            style={styles.centerPill}
           >
-            {chapter.name}
-          </Text>
-          <Icon
-            name={chaptersOpen ? 'chevron-up' : 'chevron-down'}
-            size={18}
-            color={theme.isDark ? 'rgba(255,255,255,0.75)' : theme.onSurfaceVariant}
-          />
+            <Text
+              style={[styles.chapterTitle, { color: iconColor }]}
+              numberOfLines={1}
+            >
+              {chapter.name}
+            </Text>
+            <Icon
+              name={chaptersOpen ? 'chevron-up' : 'chevron-down'}
+              size={18}
+              color={
+                theme.isDark ? 'rgba(255,255,255,0.75)' : theme.onSurfaceVariant
+              }
+            />
+          </LiquidGlass>
         </Pressable>
 
-        <View style={[styles.circlePill, { borderColor: glassBorder }]}>
-          <LiquidGlassBackground
-            cornerRadius={22}
-            isDark={theme.isDark}
-            interactive={true}
-          />
+        <LiquidGlass
+          cornerRadius={22}
+          isDark={theme.isDark}
+          style={styles.circlePill}
+        >
           <Menu
             visible={menuVisible}
             onDismiss={() => setMenuVisible(false)}
@@ -190,7 +185,11 @@ const ReaderAppbar = ({
             }
           >
             <Menu.Item
-              title={searchVisible ? getString('common.close') : getString('common.search')}
+              title={
+                searchVisible
+                  ? getString('common.close')
+                  : getString('common.search')
+              }
               onPress={() =>
                 runMenuAction(() => setSearchVisible(current => !current))
               }
@@ -220,7 +219,7 @@ const ReaderAppbar = ({
               </>
             ) : null}
           </Menu>
-        </View>
+        </LiquidGlass>
       </View>
 
       {searchVisible ? (
@@ -249,15 +248,14 @@ const styles = StyleSheet.create({
   },
   centerPill: {
     alignItems: 'center',
-    borderRadius: 999,
-    borderWidth: StyleSheet.hairlineWidth,
-    flex: 1,
     flexDirection: 'row',
     gap: 4,
     height: 44,
     justifyContent: 'center',
-    overflow: 'hidden',
     paddingHorizontal: 16,
+  },
+  centerSlot: {
+    flex: 1,
   },
   chapterTitle: {
     flexShrink: 1,
@@ -266,11 +264,8 @@ const styles = StyleSheet.create({
   },
   circlePill: {
     alignItems: 'center',
-    borderRadius: 22,
-    borderWidth: StyleSheet.hairlineWidth,
     height: 44,
     justifyContent: 'center',
-    overflow: 'hidden',
     width: 44,
   },
   container: {

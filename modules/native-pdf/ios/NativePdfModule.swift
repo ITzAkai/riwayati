@@ -130,14 +130,11 @@ final class NativePdfView: ExpoView {
       return
     }
     pdfView.document = doc
-    let targetIdx = max(0, min(doc.pageCount - 1, pendingInitialPage))
-    if doc.pageCount > 0, let page = doc.page(at: targetIdx) {
-      DispatchQueue.main.async { [weak self] in
-        self?.pdfView.go(to: page)
-        self?.emitCurrentPage()
-      }
-    } else {
-      emitCurrentPage()
+    // Read on the next turn: "initialPage" may be set after "uri".
+    DispatchQueue.main.async { [weak self] in
+      guard let self else { return }
+      self.goToPage(self.pendingInitialPage)
+      self.emitCurrentPage()
     }
   }
 

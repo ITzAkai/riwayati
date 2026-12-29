@@ -1,9 +1,11 @@
 import { create, list } from './request';
 import { DriveCreateRequestData, DriveFile } from './types';
 
-const LNREADER_DRIVE_MARK = '(Do not change this!) LNReader-Drive';
+const DRIVE_MARK = '(Do not change this!) Riwayati-Drive';
 const FOLDER_MIME_TYPE = 'application/vnd.google-apps.folder';
-export const DRIVE_ROOT_FOLDER_NAME = 'LNReader';
+export const DRIVE_ROOT_FOLDER_NAME = 'Riwayati';
+/** Root used before the rename; still read so older backups stay restorable. */
+const LEGACY_DRIVE_ROOT_FOLDER_NAME = 'LNReader';
 const BACKUP_FOLDER_SUFFIX = '.backup';
 
 export const escapeQueryValue = (value: string) =>
@@ -55,7 +57,7 @@ export const makeDir = async (fileName: string, parentId?: string) => {
     metadata: {
       name: fileName,
       mimeType: FOLDER_MIME_TYPE,
-      description: LNREADER_DRIVE_MARK,
+      description: DRIVE_MARK,
     },
   };
   if (parentId) {
@@ -78,7 +80,7 @@ export const createFile = async (
     metadata: {
       name: fileName,
       mimeType: mimeType,
-      description: LNREADER_DRIVE_MARK,
+      description: DRIVE_MARK,
     },
     content: content,
   };
@@ -89,12 +91,18 @@ export const createFile = async (
 };
 
 /**
- * Lists backup folders across every `LNReader` root the app can see, newest
- * first. Earlier versions could create more than one root, and the suffix is
+ * Lists backup folders across every current and legacy root the app can see,
+ * newest first. Earlier versions could create more than one root, and the suffix is
  * matched here because Drive's `name contains` only matches word prefixes.
  */
 export const getBackups = async () => {
-  const roots = await findFiles(DRIVE_ROOT_FOLDER_NAME, true);
+  const roots = (
+    await Promise.all(
+      [DRIVE_ROOT_FOLDER_NAME, LEGACY_DRIVE_ROOT_FOLDER_NAME].map(name =>
+        findFiles(name, true),
+      ),
+    )
+  ).flat();
   const backups = (
     await Promise.all(
       roots.map(root =>

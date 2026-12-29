@@ -1,6 +1,7 @@
 import { DownloadTask, UploadTask, UploadType } from 'expo-file-system';
 import { createClient } from 'webdav';
 import {
+  DEFAULT_WEBDAV_REMOTE_PATH,
   buildWebDavAuthHeaders,
   buildWebDavFileUrl,
   deleteBackup,
@@ -125,6 +126,33 @@ describe('WebDAV API client', () => {
 
     mockClient.getDirectoryContents.mockRejectedValueOnce({ status: 404 });
     expect(await listBackups(mockConfig)).toEqual([]);
+  });
+
+  it('also lists backups in the legacy default folder', async () => {
+    const file = (filename: string, lastmod: string) => ({
+      type: 'file',
+      basename: filename.split('/').pop(),
+      filename,
+      lastmod,
+      size: 1,
+    });
+    mockClient.getDirectoryContents
+      .mockResolvedValueOnce([
+        file('/Riwayati/new.zip', '2026-12-07T10:00:00Z'),
+      ])
+      .mockResolvedValueOnce([
+        file('/LNReader/old.zip', '2026-12-01T10:00:00Z'),
+      ]);
+
+    const items = await listBackups({
+      ...mockConfig,
+      remotePath: DEFAULT_WEBDAV_REMOTE_PATH,
+    });
+
+    expect(items.map(item => item.remotePath)).toEqual([
+      '/Riwayati/new.zip',
+      '/LNReader/old.zip',
+    ]);
   });
 
   it('uploads directly via PUT and lazily creates directory only on 404/409', async () => {

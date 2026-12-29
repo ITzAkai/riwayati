@@ -3,6 +3,7 @@ import NovelCover from '@components/NovelCover';
 import { History, NovelInfo } from '@database/types';
 import { ThemeColors } from '@theme/types';
 import { ImageRequestInit } from '@plugins/types';
+import { isPdfNovel } from '@services/pdf/pdfBooks';
 
 interface LibraryNovelItemProps {
   item: NovelInfo;
@@ -55,6 +56,7 @@ const LibraryNovelItem = memo(function LibraryNovelItem_({
       theme={theme}
       isSelected={isSelected}
       isPinned={isPinned}
+      isPdf={isPdfNovel(item)}
       hasSelection={hasSelection}
       onLongPress={handleLongPress}
       onPress={handlePress}

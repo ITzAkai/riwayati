@@ -1,10 +1,4 @@
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
   StyleProp,
   StyleSheet,
@@ -62,8 +56,21 @@ import {
 } from '@components/Context/LibraryContext';
 import xor from 'lodash-es/xor';
 import { SelectionContext } from './SelectionContext';
-import { getLibraryCategoryIndex } from './constants/constants';
+import {
+  getLibraryCategoryIndex,
+  LibrarySortOrder,
+} from './constants/constants';
 import { getPinTargets, pinnedFirst } from './utils/pinned';
+import { usePdfBooks } from '@hooks/persisted/usePdfBooks';
+import {
+  filterPdfBooks,
+  isPdfNovel,
+  isPdfNovelId,
+  mergePdfBooks,
+  pdfBookToNovel,
+} from '@services/pdf/pdfBooks';
+import { importPdfFile } from '@services/pdf/pdfFiles';
+import { BUILT_IN_CATEGORY_IDS } from '@database/constants';
 
 type State = NavigationState<{
   key: string;
@@ -91,10 +98,14 @@ const LibraryScreen = ({ navigation }: LibraryScreenProps) => {
   const { searchText, setSearchText, clearSearchbar } = useSearch();
   const theme = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
-  const { left: leftInset, right: rightInset } = useSafeAreaInsets();
   const {
-    library,
-    categories,
+    bottom: bottomInset,
+    left: leftInset,
+    right: rightInset,
+  } = useSafeAreaInsets();
+  const {
+    library: novelLibrary,
+    categories: novelCategories,
     refetchLibrary,
     isLoading,
     error: libraryError,
@@ -104,10 +115,37 @@ const LibraryScreen = ({ navigation }: LibraryScreenProps) => {
       downloadedOnlyMode,
       incognitoMode,
       lastUsedCategoryId,
+      sortOrder = LibrarySortOrder.DateAdded_DESC,
+      filters,
+      includedGenres,
       setLibrarySettings,
     },
   } = useLibraryContext();
+  const { books: pdfBooks, addBooks, removeBooks } = usePdfBooks();
   useLiveLibraryWhileFocused();
+
+  const shownPdfBooks = useMemo(
+    () => filterPdfBooks(pdfBooks, { filters, includedGenres }),
+    [filters, includedGenres, pdfBooks],
+  );
+  const library = useMemo(
+    () => mergePdfBooks(novelLibrary, shownPdfBooks, sortOrder),
+    [novelLibrary, shownPdfBooks, sortOrder],
+  );
+  // PDF books are not in the database, so they join the default category here,
+  // or the first one while the default is hidden for being empty.
+  const categories = useMemo(() => {
+    if (!shownPdfBooks.length) return novelCategories;
+    const target =
+      novelCategories.find(({ id }) => id === BUILT_IN_CATEGORY_IDS.default) ??
+      novelCategories[0];
+    const pdfIds = shownPdfBooks.map(book => pdfBookToNovel(book).id);
+    return novelCategories.map(category =>
+      category === target
+        ? { ...category, novelIds: [...category.novelIds, ...pdfIds] }
+        : category,
+    );
+  }, [novelCategories, shownPdfBooks]);
 
   const { importNovel } = useImport();
   const { reduceAppAnimations = false, useLibraryFAB = false } =
@@ -151,6 +189,11 @@ const LibraryScreen = ({ navigation }: LibraryScreenProps) => {
     [selectedNovelIds],
   );
   const hasSelection = selectedNovelIds.length > 0;
+  // Everything but removing only exists for novels in the database.
+  const selectedDbIds = useMemo(
+    () => selectedNovelIds.filter(id => !isPdfNovelId(id)),
+    [selectedNovelIds],
+  );
 
   const toggleSelection = useCallback(
     (id: number) => setSelectedNovelIds(prev => xor(prev, [id])),
@@ -190,16 +233,27 @@ const LibraryScreen = ({ navigation }: LibraryScreenProps) => {
       ? getString('libraryScreen.searchbar')
       : `${selectedNovelIds.length} selected`;
 
+  const openNovel = useCallback(
+    (novel: NovelInfo) => {
+      if (isPdfNovel(novel)) {
+        navigation.navigate('PdfReader', { bookId: novel.path });
+      } else {
+        navigation.navigate('ReaderStack', {
+          screen: 'Novel',
+          params: novel,
+        });
+      }
+    },
+    [navigation],
+  );
+
   const openRandom = useCallback(() => {
     const randomNovel =
       currentNovels[Math.floor(Math.random() * currentNovels.length)];
     if (randomNovel) {
-      navigation.navigate('ReaderStack', {
-        screen: 'Novel',
-        params: randomNovel,
-      });
+      openNovel(randomNovel);
     }
-  }, [currentNovels, navigation]);
+  }, [currentNovels, openNovel]);
 
   const pickAndImport = useCallback(() => {
     DocumentPicker.getDocumentAsync({
@@ -208,6 +262,33 @@ const LibraryScreen = ({ navigation }: LibraryScreenProps) => {
       multiple: true,
     }).then(importNovel);
   }, [importNovel]);
+
+  const importPdf = useCallback(async () => {
+    try {
+      const picked = await DocumentPicker.getDocumentAsync({
+        type: 'application/pdf',
+        copyToCacheDirectory: true,
+        multiple: true,
+      });
+      if (picked.canceled) return;
+      const results = await Promise.allSettled(
+        picked.assets.map(importPdfFile),
+      );
+      const imported = results.flatMap(result =>
+        result.status === 'fulfilled' ? [result.value] : [],
+      );
+      if (imported.length) {
+        addBooks(imported);
+        showToast(getString('browseScreen.addedToLibrary'));
+      }
+      const failed = results.find(result => result.status === 'rejected');
+      if (failed) {
+        showToast(getErrorMessage(failed.reason));
+      }
+    } catch (importError) {
+      showToast(getErrorMessage(importError));
+    }
+  }, [addBooks]);
 
   const searchLower = searchText.toLowerCase();
 
@@ -294,6 +375,7 @@ const LibraryScreen = ({ navigation }: LibraryScreenProps) => {
             pinnedIds={pinnedIds}
             pickAndImport={pickAndImport}
             navigation={navigation}
+            onOpenNovel={openNovel}
             historyByNovelId={historyByNovelId}
             showContinueReadingButton={showContinueReadingButton}
           />
@@ -305,6 +387,7 @@ const LibraryScreen = ({ navigation }: LibraryScreenProps) => {
       historyByNovelId,
       showContinueReadingButton,
       navigation,
+      openNovel,
       pickAndImport,
       searchText,
       searchLower,
@@ -401,11 +484,15 @@ const LibraryScreen = ({ navigation }: LibraryScreenProps) => {
         onPress: pickAndImport,
       },
       {
+        title: getString('libraryScreen.extraMenu.importPdf'),
+        onPress: importPdf,
+      },
+      {
         title: getString('libraryScreen.extraMenu.openRandom'),
         onPress: openRandom,
       },
     ],
-    [categories, index, pickAndImport, openRandom],
+    [categories, index, pickAndImport, importPdf, openRandom],
   );
 
   const handleFABPress = useCallback(() => {
@@ -442,16 +529,16 @@ const LibraryScreen = ({ navigation }: LibraryScreenProps) => {
   );
 
   const markAllRead = useCallback(async () => {
-    await markAllChaptersRead(selectedNovelIds);
+    await markAllChaptersRead(selectedDbIds);
     setSelectedNovelIds([]);
     refetchLibrary();
-  }, [selectedNovelIds, refetchLibrary]);
+  }, [selectedDbIds, refetchLibrary]);
 
   const markAllUnread = useCallback(async () => {
-    await markAllChaptersUnread(selectedNovelIds);
+    await markAllChaptersUnread(selectedDbIds);
     setSelectedNovelIds([]);
     refetchLibrary();
-  }, [selectedNovelIds, refetchLibrary]);
+  }, [selectedDbIds, refetchLibrary]);
 
   const {
     value: confirmRemoval,
@@ -461,13 +548,18 @@ const LibraryScreen = ({ navigation }: LibraryScreenProps) => {
 
   const deleteSelected = useCallback(async () => {
     try {
-      await removeNovelsFromLibrary(selectedNovelIds);
+      if (selectedDbIds.length) {
+        await removeNovelsFromLibrary(selectedDbIds);
+      }
+      removeBooks(
+        pdfBooks.filter(book => selectedIdsSet.has(pdfBookToNovel(book).id)),
+      );
       setSelectedNovelIds([]);
       refetchLibrary();
     } catch (error) {
       showToast(getErrorMessage(error));
     }
-  }, [selectedNovelIds, refetchLibrary]);
+  }, [pdfBooks, refetchLibrary, removeBooks, selectedDbIds, selectedIdsSet]);
 
   const currentCategory = categories[index];
   // Selection survives tab changes, so only the selected novels that are in
@@ -476,12 +568,12 @@ const LibraryScreen = ({ navigation }: LibraryScreenProps) => {
     () =>
       currentCategory
         ? getPinTargets(
-            selectedNovelIds,
+            selectedDbIds,
             currentCategory.novelIds,
             currentCategory.pinnedNovelIds,
           )
         : { targets: [], allPinned: false },
-    [currentCategory, selectedNovelIds],
+    [currentCategory, selectedDbIds],
   );
 
   const togglePinSelected = useCallback(async () => {
@@ -503,18 +595,23 @@ const LibraryScreen = ({ navigation }: LibraryScreenProps) => {
 
   const actionbarActions = useMemo(
     () => [
-      { icon: 'label-outline' as const, onPress: showSetCategoryModal },
-      {
-        icon: allSelectedPinned
-          ? ('pin-off-outline' as const)
-          : ('pin-outline' as const),
-        onPress: togglePinSelected,
-      },
-      { icon: 'check' as const, onPress: markAllRead },
-      { icon: 'check-outline' as const, onPress: markAllUnread },
+      ...(selectedDbIds.length
+        ? [
+            { icon: 'label-outline' as const, onPress: showSetCategoryModal },
+            {
+              icon: allSelectedPinned
+                ? ('pin-off-outline' as const)
+                : ('pin-outline' as const),
+              onPress: togglePinSelected,
+            },
+            { icon: 'check' as const, onPress: markAllRead },
+            { icon: 'check-outline' as const, onPress: markAllUnread },
+          ]
+        : []),
       { icon: 'delete-outline' as const, onPress: showRemovalConfirmation },
     ],
     [
+      selectedDbIds.length,
       showSetCategoryModal,
       allSelectedPinned,
       togglePinSelected,
@@ -623,7 +720,11 @@ const LibraryScreen = ({ navigation }: LibraryScreenProps) => {
         <FAB
           style={[
             styles.fab,
-            { backgroundColor: theme.primary, marginEnd: rightInset + 16 },
+            {
+              backgroundColor: theme.primary,
+              marginBottom: bottomInset + 16,
+              marginEnd: rightInset + 16,
+            },
           ]}
           color={theme.onPrimary}
           uppercase={false}
@@ -635,15 +736,20 @@ const LibraryScreen = ({ navigation }: LibraryScreenProps) => {
       <ConfirmationDialog
         visible={confirmRemoval && hasSelection}
         title={getString('libraryScreen.removeSelectedTitle')}
-        message={getString('libraryScreen.removeSelectedMessage', {
-          count: selectedNovelIds.length,
-        })}
+        message={[
+          getString('libraryScreen.removeSelectedMessage', {
+            count: selectedNovelIds.length,
+          }),
+          ...(selectedNovelIds.some(isPdfNovelId)
+            ? [getString('pdfScreen.removeMessage')]
+            : []),
+        ].join('\n')}
         confirmLabel={getString('common.remove')}
         onConfirm={deleteSelected}
         onDismiss={closeRemovalConfirmation}
       />
       <SetCategoryModal
-        novelIds={selectedNovelIds}
+        novelIds={selectedDbIds}
         closeModal={closeSetCategoryModal}
         onEditCategories={handleEditCategories}
         visible={setCategoryModalVisible}

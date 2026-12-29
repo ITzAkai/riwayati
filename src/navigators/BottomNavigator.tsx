@@ -5,7 +5,6 @@ import Library from '../screens/library/LibraryScreen';
 import Updates from '../screens/updates/UpdatesScreen';
 import History from '../screens/history/HistoryScreen';
 import Browse from '../screens/browse/BrowseScreen';
-import Downloads from '../screens/more/DownloadsScreen';
 import More from '../screens/more/MoreScreen';
 
 import { getString } from '@i18n/translations';
@@ -21,13 +20,29 @@ import { BottomTabBar } from '@components';
 
 const Tab = createBottomTabNavigator<BottomNavigatorParamList>();
 
+const icons: Record<string, MaterialDesignIconName> = {
+  Library: 'bookmark-box-multiple',
+  Updates: 'alert-decagram-outline',
+  History: 'history',
+  Browse: 'compass-outline',
+  More: 'dots-horizontal',
+};
+
+const renderIcon = ({
+  color,
+  route,
+}: {
+  route: { name: string };
+  color: string;
+}) => <Icon name={icons[route.name]} color={color} size={24} />;
+
+/** iOS has its own version in `BottomNavigator.ios.tsx`. */
 const BottomNavigator = () => {
   const theme = useTheme();
 
   const {
     showHistoryTab = true,
     showUpdatesTab = true,
-    showDownloadsTab = true,
     showLabelsInNav = false,
     reduceAppAnimations = false,
   } = useAppSettings();
@@ -36,37 +51,6 @@ const BottomNavigator = () => {
   const pluginsWithUpdate = useMemo(
     () => filteredInstalledPlugins.filter(p => p.hasUpdate).length,
     [filteredInstalledPlugins],
-  );
-
-  const renderIcon = useCallback(
-    ({ color, route }: { route: { name: string }; color: string }) => {
-      let iconName: MaterialDesignIconName;
-      switch (route.name) {
-        case 'Library':
-          iconName = 'bookmark-box-multiple';
-          break;
-        case 'Updates':
-          iconName = 'alert-decagram-outline';
-          break;
-        case 'History':
-          iconName = 'history';
-          break;
-        case 'Browse':
-          iconName = 'compass-outline';
-          break;
-        case 'Downloads':
-          iconName = 'arrow-down-circle-outline';
-          break;
-        case 'More':
-          iconName = 'dots-horizontal';
-          break;
-        default:
-          iconName = 'circle';
-      }
-
-      return <Icon name={iconName} color={color} size={24} />;
-    },
-    [],
   );
 
   const renderTabBar = useCallback(
@@ -78,7 +62,7 @@ const BottomNavigator = () => {
         renderIcon={renderIcon}
       />
     ),
-    [theme, showLabelsInNav, renderIcon],
+    [theme, showLabelsInNav],
   );
 
   return (
@@ -100,26 +84,20 @@ const BottomNavigator = () => {
       <Tab.Screen
         name="Library"
         component={Library}
-        options={{
-          title: getString('library'),
-        }}
+        options={{ title: getString('library') }}
       />
       {showUpdatesTab ? (
         <Tab.Screen
           name="Updates"
           component={Updates}
-          options={{
-            title: getString('updates'),
-          }}
+          options={{ title: getString('updates') }}
         />
       ) : null}
       {showHistoryTab ? (
         <Tab.Screen
           name="History"
           component={History}
-          options={{
-            title: getString('history'),
-          }}
+          options={{ title: getString('history') }}
         />
       ) : null}
       <Tab.Screen
@@ -133,21 +111,10 @@ const BottomNavigator = () => {
             : undefined,
         }}
       />
-      {showDownloadsTab ? (
-        <Tab.Screen
-          name="Downloads"
-          component={Downloads as any}
-          options={{
-            title: getString('common.downloads'),
-          }}
-        />
-      ) : null}
       <Tab.Screen
         name="More"
         component={More}
-        options={{
-          title: getString('more'),
-        }}
+        options={{ title: getString('more') }}
       />
     </Tab.Navigator>
   );

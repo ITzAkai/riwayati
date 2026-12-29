@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getString } from '@i18n/translations';
 
 import { List, SafeAreaView, SwitchItem } from '@components';
@@ -14,6 +14,7 @@ const countTasks = (tasks: QueuedBackgroundTask[]) => tasks.length;
 
 const MoreScreen = ({ navigation }: MoreStackScreenProps) => {
   const theme = useTheme();
+  const { bottom } = useSafeAreaInsets();
   const taskCount = useBackgroundTasks(countTasks);
   const {
     incognitoMode = false,
@@ -39,12 +40,8 @@ const MoreScreen = ({ navigation }: MoreStackScreenProps) => {
 
   return (
     <SafeAreaView excludeTop excludeBottom>
-      <ScrollView contentContainerStyle={styles.scrollContent}>
-        <MoreHeader
-          title={''}
-          navigation={navigation}
-          theme={theme}
-        />
+      <ScrollView contentContainerStyle={{ paddingBottom: bottom + 24 }}>
+        <MoreHeader title={''} navigation={navigation} theme={theme} />
         <View style={cardStyle}>
           <SwitchItem
             icon="cloud-off-outline"
@@ -66,19 +63,6 @@ const MoreScreen = ({ navigation }: MoreStackScreenProps) => {
         </View>
 
         <View style={cardStyle}>
-          <List.Item
-            title={'قارئ PDF (PDF Reader)'}
-            description={'فتح ملفات PDF محلية + وضع النص و TTS'}
-            icon="file-pdf-box"
-            right="chevron-right"
-            onPress={() =>
-              navigation.navigate('MoreStack', {
-                screen: 'PdfReader',
-              })
-            }
-            theme={theme}
-          />
-          <List.Divider theme={theme} />
           <List.Item
             title={'Task Queue'}
             description={taskCount > 0 ? taskCount + ' remaining' : ''}
@@ -171,8 +155,5 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     marginBottom: 14,
     overflow: 'hidden',
-  },
-  scrollContent: {
-    paddingBottom: 104,
   },
 });

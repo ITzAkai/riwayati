@@ -1,12 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  PanResponder,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
-import Icon from '@react-native-vector-icons/material-design-icons';
+import { PanResponder, StyleSheet, Text, View } from 'react-native';
 import Animated, {
   Easing,
   ReduceMotion,
@@ -15,7 +8,7 @@ import Animated, {
 import { useChapterContext } from '../ChapterContext';
 import { useTheme } from '@hooks/persisted';
 import { useNovelLayout } from '@screens/novel/NovelContext';
-import { LiquidGlassBackground } from '../../../../modules/native-glass';
+import { GlassButton, LiquidGlass } from '@components/LiquidGlass';
 
 interface ChapterFooterProps {
   openReaderSheet: () => void;
@@ -147,9 +140,6 @@ const ChapterFooter = ({
   const usableTrack = Math.max(0, trackWidth - THUMB_WIDTH);
   const thumbLeft = (displayedPercent / 100) * usableTrack;
 
-  const glassBorder = theme.isDark
-    ? 'rgba(255, 255, 255, 0.22)'
-    : 'rgba(0, 0, 0, 0.10)';
   const iconColor = theme.isDark ? '#FFFFFF' : theme.onSurface;
   const mutedTextColor = theme.isDark
     ? 'rgba(255, 255, 255, 0.85)'
@@ -190,72 +180,47 @@ const ChapterFooter = ({
     >
       {/* Upper row: Play (TTS or Auto-scroll) left & Settings gear right */}
       <View pointerEvents="box-none" style={styles.upperRow}>
-        <Pressable
+        <GlassButton
           accessibilityLabel={
             playMode === 'autoScroll' ? 'Toggle auto-scroll' : 'Toggle TTS'
           }
+          icon={playIcon}
+          iconColor={iconColor}
+          iconSize={24}
           onPress={onPlayPress}
-          style={({ pressed }) => [
-            styles.circleBtn,
-            {
-              borderColor: isPlaying ? fillBg : glassBorder,
-              opacity: pressed ? 0.72 : 1,
-            },
-          ]}
-        >
-          <LiquidGlassBackground
-            cornerRadius={24}
-            isDark={theme.isDark}
-            interactive={true}
-          />
-          <Icon name={playIcon} size={24} color={iconColor} />
-        </Pressable>
+          size={48}
+          theme={theme}
+        />
 
-        <Pressable
+        <GlassButton
           accessibilityLabel="Reader settings"
+          icon="cog-outline"
+          iconColor={iconColor}
+          iconSize={23}
           onPress={openReaderSheet}
-          style={({ pressed }) => [
-            styles.circleBtn,
-            { borderColor: glassBorder, opacity: pressed ? 0.72 : 1 },
-          ]}
-        >
-          <LiquidGlassBackground
-            cornerRadius={24}
-            isDark={theme.isDark}
-            interactive={true}
-          />
-          <Icon name="cog-outline" size={23} color={iconColor} />
-        </Pressable>
+          size={48}
+          theme={theme}
+        />
       </View>
 
       {/* Lower row: <  |  horizontal progress slider capsule  |  > */}
       <View pointerEvents="box-none" style={styles.lowerRow}>
-        <Pressable
+        <GlassButton
           accessibilityLabel="Previous chapter"
           disabled={!prevChapter}
+          icon="chevron-left"
+          iconColor={iconColor}
+          iconSize={26}
           onPress={() => navigateChapter('PREV')}
-          style={({ pressed }) => [
-            styles.circleBtn,
-            {
-              borderColor: glassBorder,
-              opacity: !prevChapter ? 0.36 : pressed ? 0.72 : 1,
-            },
-          ]}
-        >
-          <LiquidGlassBackground
-            cornerRadius={24}
-            isDark={theme.isDark}
-            interactive={true}
-          />
-          <Icon name="chevron-left" size={26} color={iconColor} />
-        </Pressable>
+          size={48}
+          theme={theme}
+        />
 
-        <View style={[styles.sliderCapsule, { borderColor: glassBorder }]}>
-          <LiquidGlassBackground
-            cornerRadius={24}
-            isDark={theme.isDark}
-            interactive={true}
-          />
+        <LiquidGlass
+          cornerRadius={24}
+          isDark={theme.isDark}
+          style={styles.sliderCapsule}
+        >
           <Text
             numberOfLines={1}
             style={[styles.percentText, { color: mutedTextColor }]}
@@ -305,27 +270,18 @@ const ChapterFooter = ({
           >
             100%
           </Text>
-        </View>
+        </LiquidGlass>
 
-        <Pressable
+        <GlassButton
           accessibilityLabel="Next chapter"
           disabled={!nextChapter}
+          icon="chevron-right"
+          iconColor={iconColor}
+          iconSize={26}
           onPress={() => navigateChapter('NEXT')}
-          style={({ pressed }) => [
-            styles.circleBtn,
-            {
-              borderColor: glassBorder,
-              opacity: !nextChapter ? 0.36 : pressed ? 0.72 : 1,
-            },
-          ]}
-        >
-          <LiquidGlassBackground
-            cornerRadius={24}
-            isDark={theme.isDark}
-            interactive={true}
-          />
-          <Icon name="chevron-right" size={26} color={iconColor} />
-        </Pressable>
+          size={48}
+          theme={theme}
+        />
       </View>
     </Animated.View>
   );
@@ -334,15 +290,6 @@ const ChapterFooter = ({
 export default React.memo(ChapterFooter);
 
 const styles = StyleSheet.create({
-  circleBtn: {
-    alignItems: 'center',
-    borderRadius: 24,
-    borderWidth: StyleSheet.hairlineWidth,
-    height: 48,
-    justifyContent: 'center',
-    overflow: 'hidden',
-    width: 48,
-  },
   footer: {
     bottom: 0,
     gap: 10,
@@ -372,13 +319,10 @@ const styles = StyleSheet.create({
   },
   sliderCapsule: {
     alignItems: 'center',
-    borderRadius: 24,
-    borderWidth: StyleSheet.hairlineWidth,
     flex: 1,
     flexDirection: 'row',
     gap: 8,
     height: 48,
-    overflow: 'hidden',
     paddingHorizontal: 14,
   },
   thumb: {

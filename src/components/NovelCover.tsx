@@ -54,6 +54,7 @@ interface INovelCover<TNovel> {
   theme: ThemeColors;
   isSelected: boolean;
   isPinned?: boolean;
+  isPdf?: boolean;
   addSkeletonLoading?: boolean;
   skeletonTint?: string;
   inActivity?: boolean;
@@ -80,6 +81,7 @@ function NovelCover<
   theme,
   isSelected,
   isPinned,
+  isPdf,
   addSkeletonLoading,
   skeletonTint,
   inActivity,
@@ -170,6 +172,7 @@ function NovelCover<
         onLongPress={selectNovel}
       >
         <View style={styles.badgeContainer}>
+          {isPdf ? <LabelBadge label="PDF" theme={theme} /> : null}
           {libraryStatus ? <InLibraryBadge theme={theme} /> : null}
           {isPinned ? <PinBadge theme={theme} /> : null}
           {isFromDB(item) ? (
@@ -256,7 +259,14 @@ function NovelCover<
         ) : null
       }
       inLibraryBadge={libraryStatus && <InLibraryBadge theme={theme} />}
-      pinBadge={isPinned ? <PinBadge theme={theme} /> : null}
+      // A PDF book cannot be pinned, so the slot is free.
+      pinBadge={
+        isPdf ? (
+          <LabelBadge label="PDF" theme={theme} />
+        ) : isPinned ? (
+          <PinBadge theme={theme} />
+        ) : null
+      }
       theme={theme}
       onPress={selectionActive ? selectNovel : onPress}
       onLongPress={selectNovel}
@@ -306,7 +316,13 @@ const CompactTitle = ({ novelName }: { novelName: string }) => (
   </View>
 );
 
-const InLibraryBadge = ({ theme }: { theme: ThemeColors }) => (
+const LabelBadge = ({
+  label,
+  theme,
+}: {
+  label: string;
+  theme: ThemeColors;
+}) => (
   <Text
     style={[
       styles.inLibraryBadge,
@@ -317,8 +333,12 @@ const InLibraryBadge = ({ theme }: { theme: ThemeColors }) => (
       styles.standardBorderRadius,
     ]}
   >
-    {getString('novelScreen.inLibaray')}
+    {label}
   </Text>
+);
+
+const InLibraryBadge = ({ theme }: { theme: ThemeColors }) => (
+  <LabelBadge label={getString('novelScreen.inLibaray')} theme={theme} />
 );
 
 const PinBadge = ({ theme }: { theme: ThemeColors }) => (

@@ -35,6 +35,7 @@ describe('buildSourceEntries', () => {
 
     expect(entries.map(entry => entry.key)).toEqual([
       'discover-header',
+      'pdf-store',
       'discover-anilist',
       'last-used-header',
       'last-used-last',
@@ -71,7 +72,29 @@ describe('buildSourceEntries', () => {
         showAniList: true,
         showMyAnimeList: false,
       }).map(entry => entry.key),
-    ).toEqual(['discover-header', 'discover-anilist', 'no-sources']);
+    ).toEqual([
+      'discover-header',
+      'pdf-store',
+      'discover-anilist',
+      'no-sources',
+    ]);
+  });
+
+  it('keeps the PDF store with trackers hidden and finds it by name', () => {
+    const options = {
+      installedPlugins: [],
+      pinnedPluginIds: [],
+      showAniList: false,
+      showMyAnimeList: false,
+    };
+    expect(
+      buildSourceEntries({ ...options, searchText: '' }).map(({ key }) => key),
+    ).toEqual(['discover-header', 'pdf-store', 'no-sources']);
+    expect(
+      buildSourceEntries({ ...options, searchText: 'pdf' }).map(
+        ({ key }) => key,
+      ),
+    ).toEqual(['search-results-header', 'pdf-store']);
   });
 });
 

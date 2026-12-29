@@ -1,68 +1,22 @@
-import React from 'react';
-import {
-  Platform,
-  StyleSheet,
-  View,
-  type StyleProp,
-  type ViewStyle,
-} from 'react-native';
+import type { ComponentType, ReactNode } from 'react';
+import { Platform, type StyleProp, type ViewStyle } from 'react-native';
 import { requireNativeViewManager } from 'expo-modules-core';
 
-interface NativeGlassProps {
-  cornerRadius?: number;
-  isDark?: boolean;
-  interactive?: boolean;
-  pointerEvents?: 'box-none' | 'none' | 'box-only' | 'auto';
+export interface NativeGlassProps {
+  children?: ReactNode;
+  cornerRadius: number;
+  interactive: boolean;
+  isDark: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
-let NativeGlassNative: React.ComponentType<NativeGlassProps> | null = null;
-if (Platform.OS === 'ios') {
-  try {
-    NativeGlassNative = requireNativeViewManager(
-      'NativeGlassModule',
-    ) as React.ComponentType<NativeGlassProps>;
-  } catch {
-    NativeGlassNative = null;
-  }
-}
-
 /**
- * Renders Apple's real native iOS 26 Liquid Glass (UIGlassEffect) when available,
- * UIBlurEffect (.systemThinMaterial) on iOS 15-25, and a translucent fallback
- * on Android/web/tests.
+ * Holds its children inside UIGlassEffect on iOS 26 and later, and inside a
+ * blur before that. Null on other platforms.
  */
-export function LiquidGlassBackground({
-  cornerRadius = 24,
-  isDark = true,
-  interactive = true,
-  style,
-}: Omit<NativeGlassProps, 'pointerEvents'>) {
-  if (NativeGlassNative) {
-    return (
-      <NativeGlassNative
-        cornerRadius={cornerRadius}
-        isDark={isDark}
-        interactive={interactive}
-        pointerEvents="none"
-        style={[StyleSheet.absoluteFill, style]}
-      />
-    );
-  }
+export const NativeGlassView: ComponentType<NativeGlassProps> | null =
+  Platform.OS === 'ios' ? requireNativeViewManager('NativeGlassModule') : null;
 
-  return (
-    <View
-      pointerEvents="none"
-      style={[
-        StyleSheet.absoluteFill,
-        {
-          borderRadius: cornerRadius,
-          backgroundColor: isDark
-            ? 'rgba(22, 22, 26, 0.88)'
-            : 'rgba(248, 248, 252, 0.92)',
-        },
-        style,
-      ]}
-    />
-  );
-}
+export const isLiquidGlassSupported =
+  NativeGlassView !== null &&
+  Number.parseInt(String(Platform.Version), 10) >= 26;

@@ -71,35 +71,45 @@ describe('Google Drive API', () => {
     expect(secondUrl.searchParams.get('q')).not.toContain('pageToken');
   });
 
-  it('lists backups from every LNReader root without a full-text marker', async () => {
-    mockFetch
-      .mockResolvedValueOnce(
-        jsonResponse({
-          files: [
-            folder('root-a', 'LNReader', '2025-01-01'),
-            folder('root-b', 'LNReader', '2025-06-01'),
-          ],
-        }),
-      )
-      .mockResolvedValueOnce(
-        jsonResponse({
-          files: [
-            folder('old', 'Phone.backup', '2025-02-01'),
-            folder('other', 'Not a backup', '2025-03-01'),
-          ],
-        }),
-      )
-      .mockResolvedValueOnce(
-        jsonResponse({ files: [folder('new', "Bob's.backup", '2025-07-01')] }),
-      );
+  it('lists backups from every Riwayati and legacy LNReader root without a full-text marker', async () => {
+    const results: [string, ReturnType<typeof folder>[]][] = [
+      ["name = 'Riwayati'", [folder('root-new', 'Riwayati', '2026-01-01')]],
+      [
+        "name = 'LNReader'",
+        [
+          folder('root-a', 'LNReader', '2025-01-01'),
+          folder('root-b', 'LNReader', '2025-06-01'),
+        ],
+      ],
+      [
+        "'root-new' in parents",
+        [folder('newest', 'Tablet.backup', '2026-02-01')],
+      ],
+      [
+        "'root-a' in parents",
+        [
+          folder('old', 'Phone.backup', '2025-02-01'),
+          folder('other', 'Not a backup', '2025-03-01'),
+        ],
+      ],
+      ["'root-b' in parents", [folder('newer', "Bob's.backup", '2025-07-01')]],
+    ];
+    mockFetch.mockImplementation(async (url: string) => {
+      const q = new URL(url).searchParams.get('q') ?? '';
+      const files = results.find(([part]) => q.includes(part))?.[1] ?? [];
+      return jsonResponse({ files });
+    });
 
     const backups = await getBackups();
 
-    expect(backups.map(backup => backup.id)).toEqual(['new', 'old']);
+    expect(backups.map(backup => backup.id)).toEqual([
+      'newest',
+      'newer',
+      'old',
+    ]);
+    expect(mockFetch).toHaveBeenCalledTimes(5);
     for (let i = 0; i < mockFetch.mock.calls.length; i++) {
       expect(queryOf(i)).not.toContain('fullText');
     }
-    expect(queryOf(1)).toContain("'root-a' in parents");
-    expect(queryOf(2)).toContain("'root-b' in parents");
   });
 });

@@ -31,6 +31,8 @@ export type RootStackParamList = {
     isNovel?: boolean;
   };
   Upcoming: undefined;
+  PdfStore: undefined;
+  PdfReader: { bookId: string };
 };
 
 export type BottomNavigatorParamList = {
@@ -38,7 +40,6 @@ export type BottomNavigatorParamList = {
   Updates: undefined;
   History: undefined;
   Browse: undefined;
-  Downloads: undefined;
   More: undefined;
 };
 
@@ -73,7 +74,6 @@ export type MoreStackParamList = {
   Downloads: undefined;
   Categories: undefined;
   Statistics: undefined;
-  PdfReader: undefined;
 };
 
 export type SettingsStackParamList = {
@@ -167,6 +167,14 @@ export type SourceNovelsScreenProps = NativeStackScreenProps<
 export type WebviewScreenProps = NativeStackScreenProps<
   RootStackParamList,
   'WebviewScreen'
+>;
+export type PdfStoreScreenProps = NativeStackScreenProps<
+  RootStackParamList,
+  'PdfStore'
+>;
+export type PdfReaderScreenProps = NativeStackScreenProps<
+  RootStackParamList,
+  'PdfReader'
 >;
 export type UpcomingScreenProps = NativeStackScreenProps<
   RootStackParamList,

@@ -105,7 +105,7 @@ export function RemoteCreateBackupStep({
   preparing?: boolean;
 }) {
   const [backupName, setBackupName] = useState(
-    () => `lnreader_backup_${Date.now()}`,
+    () => `riwayati_backup_${Date.now()}`,
   );
   const [options, setOptions] = useState<BackupOptions>({
     ...DEFAULT_BACKUP_OPTIONS,

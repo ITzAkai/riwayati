@@ -5,6 +5,7 @@ import {
   type LegendListProps,
   type LegendListRenderItemProps,
 } from '@legendapp/list/react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NovelItem } from '@plugins/types';
 import { NovelInfo } from '../database/types';
 import { DisplayModes } from '@screens/library/constants/constants';
@@ -61,6 +62,7 @@ export const extendNovelList = (
 
 const NovelList: React.FC<NovelListProps> = props => {
   const layout = useNovelCoverLayoutValue();
+  const { bottom } = useSafeAreaInsets();
   const { displayMode, numColumns } = layout;
   const isListView = displayMode === DisplayModes.List;
   const { data, inSource, recycleItems = false, ...listProps } = props;
@@ -76,6 +78,8 @@ const NovelList: React.FC<NovelListProps> = props => {
         contentContainerStyle={[
           !isListView && styles.listView,
           styles.flatListCont,
+          // The inset includes the tab bar on tab screens.
+          { paddingBottom: Math.max(56, bottom + 16) },
         ]}
         numColumns={numColumns}
         key={numColumns}
@@ -94,7 +98,6 @@ export default NovelList;
 const styles = StyleSheet.create({
   flatListCont: {
     flexGrow: 1,
-    paddingBottom: 56,
   },
   listView: {
     paddingHorizontal: 4,

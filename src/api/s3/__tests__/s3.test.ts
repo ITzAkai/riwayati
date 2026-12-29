@@ -1,5 +1,6 @@
 import { DownloadTask, File, UploadTask, UploadType } from 'expo-file-system';
 import {
+  DEFAULT_S3_PREFIX,
   deleteBackup,
   downloadBackup,
   listBackups,
@@ -194,6 +195,32 @@ describe('S3 API client', () => {
       },
     ]);
     expect(global.fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('also lists backups under the legacy default prefix, unless access is denied', async () => {
+    const respond = (status: number, text: string) =>
+      ({ ok: status === 200, status, text: async () => text }) as Response;
+    const page = (key: string, lastModified: string) =>
+      respond(
+        200,
+        `<ListBucketResult><IsTruncated>false</IsTruncated><Contents><Key>${key}</Key><LastModified>${lastModified}</LastModified></Contents></ListBucketResult>`,
+      );
+    const config = { ...mockConfig, prefix: DEFAULT_S3_PREFIX };
+    const keys = async () => (await listBackups(config)).map(item => item.key);
+
+    jest
+      .mocked(global.fetch)
+      .mockResolvedValueOnce(page('Riwayati/new.zip', '2026-12-07T10:00:00Z'))
+      .mockResolvedValueOnce(page('LNReader/old.zip', '2026-12-01T10:00:00Z'));
+    expect(await keys()).toEqual(['Riwayati/new.zip', 'LNReader/old.zip']);
+
+    jest
+      .mocked(global.fetch)
+      .mockResolvedValueOnce(page('Riwayati/new.zip', '2026-12-07T10:00:00Z'))
+      .mockResolvedValueOnce(
+        respond(403, '<Error><Code>AccessDenied</Code></Error>'),
+      );
+    expect(await keys()).toEqual(['Riwayati/new.zip']);
   });
 
   it('hashes the archive natively and streams a signed PUT upload via UploadTask', async () => {

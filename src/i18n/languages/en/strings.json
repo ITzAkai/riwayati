@@ -614,6 +614,7 @@
     "emptyCategory": "This category is empty.",
     "extraMenu": {
       "importEpub": "Import EPUB",
+      "importPdf": "Import PDF",
       "openRandom": "Open Random Entry",
       "updateCategory": "Update Category",
       "updateLibrary": "Update Library"
@@ -751,6 +752,30 @@
     "tracking": "Tracking",
     "unknownStatus": "Unknown status",
     "updatedToast": "Updated %{name}"
+  },
+  "pdfScreen": {
+    "booksUnavailable": "Couldn't load the books. Check your connection and try again.",
+    "darkPages": "Dark pages",
+    "download": "Download",
+    "fileMissing": "This PDF is no longer on your device. Remove it from the library and add it again.",
+    "imageOnlyPage": "This page is an image with no text. Switch to PDF view to read it.",
+    "invalidRepository": "Enter a link to a JSON file that starts with https://",
+    "listen": "Listen",
+    "nextPage": "Next page",
+    "noPdfForBook": "This book has no PDF file",
+    "noTextForTts": "This page has no text to read aloud",
+    "page": "Page %{page} of %{total}",
+    "previousPage": "Previous page",
+    "read": "Read",
+    "removeMessage": "PDF files will be deleted from this device.",
+    "repositories": "Book repositories",
+    "repositoriesDesc": "Add a JSON link to show more books here.",
+    "repositoryExists": "This repository is already added",
+    "size": "%{size} MB",
+    "storeDesc": "Arabic books to download",
+    "storeTitle": "PDF books",
+    "textMode": "Text",
+    "textSize": "Text size"
   },
   "readerScreen": {
     "bottomSheet": {

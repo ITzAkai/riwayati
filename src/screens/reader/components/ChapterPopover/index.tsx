@@ -11,9 +11,13 @@ import Icon from '@react-native-vector-icons/material-design-icons';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useTheme } from '@hooks/persisted';
 import { useChapterContext } from '@screens/reader/ChapterContext';
-import { useNovelActions, useNovelLayout, useNovelValue } from '@screens/novel/NovelContext';
+import {
+  useNovelActions,
+  useNovelLayout,
+  useNovelValue,
+} from '@screens/novel/NovelContext';
 import { ChapterInfo } from '@database/types';
-import { LiquidGlassBackground } from '../../../../../modules/native-glass';
+import { LiquidGlass } from '@components/LiquidGlass';
 
 interface ChapterPopoverProps {
   visible: boolean;
@@ -35,7 +39,11 @@ const ChapterPopover = ({ visible, onClose }: ChapterPopoverProps) => {
   const listRef = useRef<FlatList<ChapterInfo>>(null);
 
   const currentIndex = useMemo(
-    () => Math.max(0, chapters.findIndex(item => item.id === chapter.id)),
+    () =>
+      Math.max(
+        0,
+        chapters.findIndex(item => item.id === chapter.id),
+      ),
     [chapters, chapter.id],
   );
 
@@ -77,12 +85,17 @@ const ChapterPopover = ({ visible, onClose }: ChapterPopoverProps) => {
     if (batch + 1 < total) {
       loadUpToBatch?.(batch + 1);
     }
-  }, [batchInformation?.batch, batchInformation?.total, fetching, loadUpToBatch]);
+  }, [
+    batchInformation?.batch,
+    batchInformation?.total,
+    fetching,
+    loadUpToBatch,
+  ]);
 
   const renderItem = useCallback(
     ({ item }: { item: ChapterInfo }) => {
       const isCurrent = item.id === chapter.id;
-      const isRead = Boolean(item.read) || (item.progress ?? 0) >= 97;
+      const isRead = !item.unread || (item.progress ?? 0) >= 97;
       const isArabic = ARABIC_REGEX.test(item.name);
 
       return (
@@ -156,9 +169,6 @@ const ChapterPopover = ({ visible, onClose }: ChapterPopoverProps) => {
     return null;
   }
 
-  const glassBorder = theme.isDark
-    ? 'rgba(255, 255, 255, 0.24)'
-    : 'rgba(0, 0, 0, 0.12)';
   const fallbackBg = theme.isDark
     ? 'rgba(30, 32, 40, 0.42)'
     : 'rgba(248, 249, 252, 0.58)';
@@ -183,15 +193,15 @@ const ChapterPopover = ({ visible, onClose }: ChapterPopoverProps) => {
           {
             top: statusBarHeight + 58,
             maxHeight,
-            borderColor: glassBorder,
             backgroundColor: fallbackBg,
           },
         ]}
       >
-        <LiquidGlassBackground
+        <LiquidGlass
           cornerRadius={28}
           isDark={theme.isDark}
           interactive={false}
+          style={StyleSheet.absoluteFill}
         />
         <FlatList
           ref={listRef}
@@ -221,7 +231,7 @@ export default React.memo(ChapterPopover);
 
 const styles = StyleSheet.create({
   backdrop: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: 'rgba(0, 0, 0, 0.18)',
   },
   checkSlot: {
@@ -245,7 +255,6 @@ const styles = StyleSheet.create({
   popover: {
     alignSelf: 'center',
     borderRadius: 28,
-    borderWidth: StyleSheet.hairlineWidth,
     elevation: 16,
     overflow: 'hidden',
     position: 'absolute',

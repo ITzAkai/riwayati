@@ -550,7 +550,8 @@
       "importEpub": "استيراد EPUB",
       "openRandom": "فتح مدخل عشوائي",
       "updateCategory": "تحديث التصنيف",
-      "updateLibrary": "تحديث المكتبة"
+      "updateLibrary": "تحديث المكتبة",
+      "importPdf": "استيراد PDF"
     },
     "searchbar": "البحث في المكتبة"
   },
@@ -1011,5 +1012,29 @@
     "noChaptersThisWeek": "No chapters read this week",
     "incognito": "Incognito mode is on",
     "incognitoDesc": "Reading history is hidden"
+  },
+  "pdfScreen": {
+    "booksUnavailable": "تعذّر تحميل الكتب. تحقق من الاتصال وحاول مرة أخرى.",
+    "darkPages": "صفحات داكنة",
+    "download": "تحميل",
+    "fileMissing": "ملف PDF لم يعد موجودًا على جهازك. احذفه من المكتبة وأضفه من جديد.",
+    "imageOnlyPage": "هذه الصفحة صورة بدون نص. انتقل إلى عرض PDF لقراءتها.",
+    "invalidRepository": "أدخل رابط ملف JSON يبدأ بـ https://",
+    "listen": "استماع",
+    "nextPage": "الصفحة التالية",
+    "noPdfForBook": "لا يوجد ملف PDF لهذا الكتاب",
+    "noTextForTts": "لا يوجد نص في هذه الصفحة لقراءته",
+    "page": "صفحة %{page} من %{total}",
+    "previousPage": "الصفحة السابقة",
+    "read": "قراءة",
+    "removeMessage": "سيتم حذف ملفات PDF من هذا الجهاز.",
+    "repositories": "مستودعات الكتب",
+    "repositoriesDesc": "أضف رابط JSON لعرض كتب أكثر هنا.",
+    "repositoryExists": "هذا المستودع مضاف مسبقًا",
+    "size": "%{size} م.ب",
+    "storeDesc": "كتب عربية للتحميل",
+    "storeTitle": "كتب PDF",
+    "textMode": "نص",
+    "textSize": "حجم النص"
   }
 }

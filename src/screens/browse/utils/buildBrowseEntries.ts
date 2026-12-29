@@ -23,7 +23,13 @@ export type SourceEntry =
   | {
       key: 'no-sources';
       type: 'empty';
+    }
+  | {
+      key: 'pdf-store';
+      type: 'pdfStore';
     };
+
+const PDF_STORE_ENTRY: SourceEntry = { key: 'pdf-store', type: 'pdfStore' };
 
 interface BuildSourceEntriesOptions {
   installedPlugins: readonly PluginItem[];
@@ -59,7 +65,11 @@ export const buildSourceEntries = ({
       matchesSearch(plugin, normalizedSearch),
     );
 
-    if (!searchResults.length) return [];
+    const pdfStoreMatches = getString('pdfScreen.storeTitle')
+      .toLocaleLowerCase()
+      .includes(normalizedSearch);
+
+    if (!searchResults.length && !pdfStoreMatches) return [];
 
     return [
       {
@@ -67,6 +77,7 @@ export const buildSourceEntries = ({
         type: 'header',
         title: getString('browseScreen.searchResults'),
       },
+      ...(pdfStoreMatches ? [PDF_STORE_ENTRY] : []),
       ...searchResults.map(
         plugin =>
           ({
@@ -92,26 +103,27 @@ export const buildSourceEntries = ({
       !pinnedIds.has(plugin.id) && plugin.id !== visibleLastUsedPluginId,
   );
 
-  if (showAniList || showMyAnimeList) {
-    result.push({
+  result.push(
+    {
       key: 'discover-header',
       type: 'header',
       title: getString('browseScreen.discover'),
+    },
+    PDF_STORE_ENTRY,
+  );
+  if (showAniList) {
+    result.push({
+      key: 'discover-anilist',
+      tracker: 'AniList',
+      type: 'discover',
     });
-    if (showAniList) {
-      result.push({
-        key: 'discover-anilist',
-        tracker: 'AniList',
-        type: 'discover',
-      });
-    }
-    if (showMyAnimeList) {
-      result.push({
-        key: 'discover-mal',
-        tracker: 'MyAnimeList',
-        type: 'discover',
-      });
-    }
+  }
+  if (showMyAnimeList) {
+    result.push({
+      key: 'discover-mal',
+      tracker: 'MyAnimeList',
+      type: 'discover',
+    });
   }
 
   if (lastUsedPlugin) {

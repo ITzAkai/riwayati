@@ -9,6 +9,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getString } from '@i18n/translations';
 import type {
   GroupedRowEvent,
@@ -57,6 +58,7 @@ const GroupedChapterListView = ({
   style,
   children,
 }: Props) => {
+  const { bottom } = useSafeAreaInsets();
   const store = findStore(storeId, JsGroupedChapterListStore);
   useSyncExternalStore(
     store?.subscribe ?? noopSubscribe,
@@ -169,6 +171,7 @@ const GroupedChapterListView = ({
   return (
     <FlatList
       style={[styles.list, style]}
+      contentContainerStyle={{ paddingBottom: bottom + 24 }}
       data={rows}
       extraData={downloading}
       renderItem={renderItem}

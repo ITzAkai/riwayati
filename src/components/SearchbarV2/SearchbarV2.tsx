@@ -1,17 +1,12 @@
 import React, { memo, useRef, useState } from 'react';
-import {
-  StyleSheet,
-  View,
-  TextInput,
-  type TextInputInstance,
-} from 'react-native';
+import { StyleSheet, TextInput, type TextInputInstance } from 'react-native';
 
 import IconButtonV2 from '../IconButtonV2/IconButtonV2';
 import { ThemeColors } from '../../theme/types';
 import Menu from '../Menu';
 import { MaterialDesignIconName } from '@type/icon';
 import { getString } from '@i18n/translations';
-import { LiquidGlassBackground } from '../../../modules/native-glass';
+import { LiquidGlass } from '../LiquidGlass';
 
 export interface RightIcon {
   accessibilityLabel?: string;
@@ -56,28 +51,17 @@ const Searchbar: React.FC<SearcbarProps> = ({
   const focusSearchbar = () => searchbarRef.current?.focus();
   const [extraMenu, showExtraMenu] = useState(false);
 
-  const glassBg = theme.isDark
-    ? 'rgba(255, 255, 255, 0.08)'
-    : 'rgba(0, 0, 0, 0.05)';
   const glassBorder = theme.isDark
     ? 'rgba(255, 255, 255, 0.12)'
     : 'rgba(0, 0, 0, 0.08)';
   const menuBg = theme.isDark ? '#1C1C20' : '#FFFFFF';
 
   return (
-    <View
-      style={[
-        styles.searchbarContainer,
-        {
-          borderColor: glassBorder,
-        },
-      ]}
+    <LiquidGlass
+      cornerRadius={24}
+      isDark={theme.isDark}
+      style={styles.searchbarContainer}
     >
-      <LiquidGlassBackground
-        cornerRadius={24}
-        isDark={theme.isDark}
-        interactive={true}
-      />
       <IconButtonV2
         accessibilityLabel={
           handleBackAction
@@ -158,7 +142,7 @@ const Searchbar: React.FC<SearcbarProps> = ({
           ))}
         </Menu>
       ) : null}
-    </View>
+    </LiquidGlass>
   );
 };
 
@@ -172,14 +156,11 @@ const styles = StyleSheet.create({
   },
   searchbarContainer: {
     alignItems: 'center',
-    borderRadius: 999,
-    borderWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
     marginBottom: 10,
     marginHorizontal: 16,
     marginTop: 8,
     minHeight: 48,
-    overflow: 'hidden',
     paddingHorizontal: 6,
     zIndex: 1,
   },

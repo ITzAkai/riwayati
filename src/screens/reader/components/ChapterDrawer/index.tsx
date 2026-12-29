@@ -20,7 +20,7 @@ import {
   useChapterListStore,
 } from '@components/NativeChapterList';
 import { CHAPTER_BATCH_SIZE } from '@database/constants';
-import { LiquidGlassBackground } from '../../../../../modules/native-glass';
+import { LiquidGlass } from '@components/LiquidGlass';
 
 type ButtonProperties = {
   text: string;
@@ -243,20 +243,20 @@ const ChapterDrawer = ({ onClose }: ChapterDrawerProps) => {
 
   return (
     <View style={styles.drawer}>
-      <LiquidGlassBackground
+      <LiquidGlass
         cornerRadius={0}
-        isDark={theme.isDark}
         interactive={false}
+        isDark={theme.isDark}
+        style={StyleSheet.absoluteFill}
       />
       <View style={styles.headerCtn}>
         <Text style={styles.headerTitle}>{getString('common.chapters')}</Text>
         {onClose ? (
-          <View style={styles.closePill}>
-            <LiquidGlassBackground
-              cornerRadius={18}
-              isDark={theme.isDark}
-              interactive={true}
-            />
+          <LiquidGlass
+            cornerRadius={18}
+            isDark={theme.isDark}
+            style={styles.closePill}
+          >
             <IconButtonV2
               accessibilityLabel={getString('common.close')}
               name="close"
@@ -265,7 +265,7 @@ const ChapterDrawer = ({ onClose }: ChapterDrawerProps) => {
               size={20}
               theme={theme}
             />
-          </View>
+          </LiquidGlass>
         ) : null}
       </View>
       {currentScrollIndex === undefined ? (
@@ -314,14 +314,8 @@ const createStylesheet = (theme: ThemeColors, insets: EdgeInsets) => {
     },
     closePill: {
       alignItems: 'center',
-      borderColor: theme.isDark
-        ? 'rgba(255, 255, 255, 0.16)'
-        : 'rgba(0, 0, 0, 0.10)',
-      borderRadius: 18,
-      borderWidth: StyleSheet.hairlineWidth,
       height: 36,
       justifyContent: 'center',
-      overflow: 'hidden',
       width: 36,
     },
     drawer: {

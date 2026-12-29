@@ -15,6 +15,7 @@ import {
   type HostInstance,
 } from 'react-native';
 import {
+  initialWindowMetrics,
   useSafeAreaFrame,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
@@ -100,7 +101,12 @@ const BottomSheet: React.FC<BottomSheetProps> = ({
 }) => {
   const sheetRef = useRef<TrueSheet>(null);
   const contentRef = useRef<HostInstance>(null);
-  const { bottom, top } = useSafeAreaInsets();
+  const { bottom: screenBottom, top } = useSafeAreaInsets();
+  // On tab screens the inset includes the tab bar, which the sheet covers.
+  const bottom = Math.min(
+    screenBottom,
+    initialWindowMetrics?.insets.bottom ?? screenBottom,
+  );
   const { height, width } = useWindowDimensions();
   const frame = useSafeAreaFrame();
   const theme = useTheme();
