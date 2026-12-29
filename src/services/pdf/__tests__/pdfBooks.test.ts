@@ -1,7 +1,12 @@
 import type { NovelInfo } from '@database/types';
 import { LibrarySortOrder } from '@screens/library/constants/constants';
 
-import { filterPdfBooks, mergePdfBooks, type PdfBook } from '../pdfBooks';
+import {
+  fillPdfGenres,
+  filterPdfBooks,
+  mergePdfBooks,
+  type PdfBook,
+} from '../pdfBooks';
 
 const book = (
   id: number,
@@ -93,5 +98,41 @@ it('filters books by reading state', () => {
     'Started',
   ]);
   expect(titles({ filters: { downloaded: 'exclude' } })).toEqual([]);
-  expect(titles({ filters: {}, includedGenres: ['Drama'] })).toEqual([]);
+});
+
+it('filters books by genre as the library filters novels', () => {
+  const books = [
+    book(1, 'Novel', { genres: ['رواية', 'Sci-Fi'] }),
+    book(2, 'Poems', { genres: ['شعر'] }),
+    book(3, 'Imported'),
+  ];
+  const titles = (options: Parameters<typeof filterPdfBooks>[1]) =>
+    filterPdfBooks(books, options).map(item => item.title);
+
+  expect(titles({ filters: {}, includedGenres: ['scifi', 'رواية'] })).toEqual([
+    'Novel',
+  ]);
+  expect(titles({ filters: {}, excludedGenres: ['شعر'] })).toEqual([
+    'Novel',
+    'Imported',
+  ]);
+});
+
+it('fills missing genres from the store and keeps saved ones', () => {
+  const filled = fillPdfGenres(
+    [
+      book(1, 'Old', { catalogId: 'a' }),
+      book(2, 'Saved', { catalogId: 'b', genres: ['شعر'] }),
+      book(3, 'Imported'),
+    ],
+    [
+      { id: 'a', genres: ['رواية'] },
+      { id: 'b', genres: ['أدب'] },
+    ],
+  );
+  expect(filled.map(item => item.genres)).toEqual([
+    ['رواية'],
+    ['شعر'],
+    undefined,
+  ]);
 });

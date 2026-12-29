@@ -1,7 +1,8 @@
 import { useCallback } from 'react';
 import { useMMKVObject } from 'react-native-mmkv';
 
-import type { PdfBook } from '@services/pdf/pdfBooks';
+import { fillPdfGenres, type PdfBook } from '@services/pdf/pdfBooks';
+import type { CatalogBook } from '@services/pdf/pdfCatalog';
 import { deletePdfFile } from '@services/pdf/pdfFiles';
 
 export const PDF_BOOKS = 'RECENT_PDF_BOOKS';
@@ -58,7 +59,13 @@ export const usePdfBooks = () => {
     [setBooks],
   );
 
-  return { books, addBooks, removeBooks, updateProgress };
+  const fillGenres = useCallback(
+    (catalog: CatalogBook[]) =>
+      setBooks(previous => fillPdfGenres(previous ?? [], catalog)),
+    [setBooks],
+  );
+
+  return { books, addBooks, fillGenres, removeBooks, updateProgress };
 };
 
 export const usePdfRepos = () => {

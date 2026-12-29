@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Dialog } from '@components';
+import Chip from '@components/Chip/Chip';
 import NovelCoverImage from '@components/NovelCoverImage';
 import { useTheme } from '@hooks/persisted';
 import { getString } from '@i18n/translations';
@@ -65,6 +66,13 @@ const PdfBookDialog = ({
                 ))}
               </View>
             </View>
+            {book.genres ? (
+              <View style={styles.genres}>
+                {book.genres.map(genre => (
+                  <Chip key={genre} label={genre} theme={theme} />
+                ))}
+              </View>
+            ) : null}
             {book.summary ? (
               <Text
                 numberOfLines={8}
@@ -111,6 +119,11 @@ const styles = StyleSheet.create({
   details: {
     flex: 1,
     gap: 6,
+  },
+  genres: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    rowGap: 8,
   },
   row: {
     flexDirection: 'row',

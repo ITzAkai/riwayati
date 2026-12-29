@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ScrollView, StyleSheet } from 'react-native';
 
-import { ErrorScreenV2, SafeAreaView, SearchbarV2 } from '@components';
+import {
+  ErrorScreenV2,
+  SafeAreaView,
+  SearchbarV2,
+  SelectableChip,
+} from '@components';
 import NovelCover from '@components/NovelCover';
 import NovelList from '@components/NovelList';
 import { useSearch } from '@hooks';
@@ -10,6 +16,8 @@ import { getString } from '@i18n/translations';
 import type { PdfStoreScreenProps } from '@navigators/types';
 import type { NovelItem } from '@plugins/types';
 import SourceScreenSkeletonLoading from '@screens/browse/loadingAnimation/SourceScreenSkeletonLoading';
+import { buildLibraryGenres } from '@screens/library/utils/genres';
+import { getGenreKey } from '@screens/novel/utils/genres';
 import {
   loadCatalog,
   searchCatalog,
@@ -25,7 +33,7 @@ type Result = { key: string } & ({ books: CatalogBook[] } | { error: unknown });
 
 const PdfStoreScreen = ({ navigation }: PdfStoreScreenProps) => {
   const theme = useTheme();
-  const { books: savedBooks, addBooks } = usePdfBooks();
+  const { books: savedBooks, addBooks, fillGenres } = usePdfBooks();
   const { repos, setRepos } = usePdfRepos();
   const { searchText, setSearchText, clearSearchbar } = useSearch(
     undefined,
@@ -37,6 +45,7 @@ const PdfStoreScreen = ({ navigation }: PdfStoreScreenProps) => {
   const [loaded, setLoaded] = useState<Result>();
   const requestKey = JSON.stringify([attempt, query, repos]);
   const result = loaded?.key === requestKey ? loaded : undefined;
+  const [genre, setGenre] = useState<string>();
   const [selected, setSelected] = useState<CatalogBook>();
   const [reposVisible, setReposVisible] = useState(false);
   const [download, setDownload] = useState<{ id: string; percent: number }>();
@@ -52,7 +61,10 @@ const PdfStoreScreen = ({ navigation }: PdfStoreScreenProps) => {
     };
     load().then(
       books => {
-        if (!cancelled) setLoaded({ key: requestKey, books });
+        if (!cancelled) {
+          setLoaded({ key: requestKey, books });
+          fillGenres(books);
+        }
       },
       error => {
         if (!cancelled) setLoaded({ key: requestKey, error });
@@ -61,24 +73,46 @@ const PdfStoreScreen = ({ navigation }: PdfStoreScreenProps) => {
     return () => {
       cancelled = true;
     };
-  }, [query, repos, requestKey]);
+  }, [fillGenres, query, repos, requestKey]);
 
   const savedByCatalogId = useMemo(
     () => new Map(savedBooks.map(book => [book.catalogId, book])),
     [savedBooks],
   );
 
+  const genres = useMemo(
+    () =>
+      result && 'books' in result
+        ? buildLibraryGenres(
+            result.books.map(book => ({
+              genres: book.genres?.join(',') ?? null,
+            })),
+          )
+        : [],
+    [result],
+  );
+  // A search can bring books without the chosen genre, and so without its chip.
+  const activeGenre = genres.some(({ name }) => name === genre)
+    ? genre
+    : undefined;
+
   const novels = useMemo<NovelItem[]>(
     () =>
       result && 'books' in result
-        ? result.books.map(book => ({
-            id: undefined,
-            name: book.title,
-            path: book.id,
-            cover: book.coverUrl,
-          }))
+        ? result.books
+            .filter(
+              book =>
+                !activeGenre ||
+                book.genres?.some(name => getGenreKey(name) === activeGenre),
+            )
+            .map(book => ({
+              id: undefined,
+              name: book.title,
+              path: book.id,
+              cover: book.coverUrl,
+            }))
         : [],
-    [result],
+    [activeGenre, result],
   );
 
   const findBook = (id: string) =>
@@ -146,6 +180,27 @@ const PdfStoreScreen = ({ navigation }: PdfStoreScreenProps) => {
         ]}
         theme={theme}
       />
+      {genres.length ? (
+        <ScrollView
+          horizontal
+          contentContainerStyle={styles.genres}
+          keyboardShouldPersistTaps="handled"
+          showsHorizontalScrollIndicator={false}
+          style={styles.genreRow}
+        >
+          {genres.map(({ name, label }) => (
+            <SelectableChip
+              key={name}
+              label={label}
+              mode="outlined"
+              onPress={() => setGenre(name === activeGenre ? undefined : name)}
+              selected={name === activeGenre}
+              showCheckIcon={false}
+              theme={theme}
+            />
+          ))}
+        </ScrollView>
+      ) : null}
       {!result ? (
         <SourceScreenSkeletonLoading theme={theme} />
       ) : 'error' in result || !novels.length ? (
@@ -214,3 +269,8 @@ const PdfStoreScreen = ({ navigation }: PdfStoreScreenProps) => {
 };
 
 export default PdfStoreScreen;
+
+const styles = StyleSheet.create({
+  genreRow: { flexGrow: 0 },
+  genres: { paddingHorizontal: 8, paddingVertical: 8 },
+});

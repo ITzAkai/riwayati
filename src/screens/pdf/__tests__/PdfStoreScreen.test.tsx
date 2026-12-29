@@ -65,3 +65,25 @@ it('lists store books, downloads one and opens it in the reader', async () => {
   fireEvent.press(await screen.findByText('pdfScreen.read'));
   expect(navigate).toHaveBeenCalledWith('PdfReader', { bookId: '1_b1' });
 });
+
+it('filters the store by the chosen genre', async () => {
+  globalThis.fetch = jest.fn().mockResolvedValue({
+    ok: true,
+    json: async () => [
+      { id: 'g1', title: 'A novel', genres: ['رواية'] },
+      { id: 'g2', title: 'Some poems', genres: ['شعر'] },
+    ],
+  });
+  render(
+    <PdfStoreScreen
+      navigation={{ navigate: jest.fn(), goBack: jest.fn() } as never}
+      route={{} as never}
+    />,
+  );
+
+  fireEvent.press(await screen.findByText('شعر'));
+  expect(screen.queryByText('A novel')).toBeNull();
+  expect(screen.getByText('Some poems')).toBeTruthy();
+  fireEvent.press(screen.getByText('شعر'));
+  expect(screen.getByText('A novel')).toBeTruthy();
+});

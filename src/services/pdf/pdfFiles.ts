@@ -66,6 +66,7 @@ export const downloadPdfBook = async (
       title: book.title || info.title,
       author: book.author,
       coverUrl: book.coverUrl,
+      genres: book.genres,
       uri: file.uri,
       pageCount: info.pageCount,
       lastPage: 0,

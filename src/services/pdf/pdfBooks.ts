@@ -3,6 +3,7 @@ import {
   LibrarySortOrder,
   type LibraryFilters,
 } from '@screens/library/constants/constants';
+import { filterNovelsByGenres } from '@screens/library/utils/genres';
 
 /** Stored under `RECENT_PDF_BOOKS`; existing installs already hold this shape. */
 export interface PdfBook {
@@ -13,6 +14,8 @@ export interface PdfBook {
   title: string;
   author?: string;
   coverUrl?: string;
+  /** Imported files have none. */
+  genres?: string[];
   uri: string;
   pageCount: number;
   lastPage: number;
@@ -34,6 +37,7 @@ export const pdfBookToNovel = (book: PdfBook): NovelInfo => ({
   name: book.title,
   author: book.author,
   cover: book.coverUrl,
+  genres: book.genres?.join(','),
   inLibrary: true,
   isLocal: true,
 });
@@ -41,14 +45,14 @@ export const pdfBookToNovel = (book: PdfBook): NovelInfo => ({
 interface PdfLibraryFilters {
   filters: LibraryFilters;
   includedGenres?: string[];
+  excludedGenres?: string[];
 }
 
 /** Applies the library filters to what is known about a PDF book. */
 export const filterPdfBooks = (
   books: PdfBook[],
-  { filters, includedGenres }: PdfLibraryFilters,
+  { filters, includedGenres, excludedGenres }: PdfLibraryFilters,
 ) => {
-  if (includedGenres?.length) return [];
   return books.filter(book => {
     const started = book.lastPage > 0;
     const state = {
@@ -58,9 +62,27 @@ export const filterPdfBooks = (
       completed: started && book.lastPage >= book.pageCount - 1,
       customUpdateFrequency: false,
     };
-    return (Object.keys(state) as (keyof typeof state)[]).every(
-      key => !filters[key] || (filters[key] === 'include') === state[key],
+    return (
+      (Object.keys(state) as (keyof typeof state)[]).every(
+        key => !filters[key] || (filters[key] === 'include') === state[key],
+      ) &&
+      filterNovelsByGenres([pdfBookToNovel(book)], {
+        included: includedGenres,
+        excluded: excludedGenres,
+      }).length > 0
     );
+  });
+};
+
+/** Gives books saved without genres those of their store entry. */
+export const fillPdfGenres = (
+  books: PdfBook[],
+  catalog: { id: string; genres?: string[] }[],
+): PdfBook[] => {
+  const genresById = new Map(catalog.map(({ id, genres }) => [id, genres]));
+  return books.map(book => {
+    const genres = book.catalogId ? genresById.get(book.catalogId) : undefined;
+    return genres && !book.genres ? { ...book, genres } : book;
   });
 };
 

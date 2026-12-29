@@ -118,6 +118,7 @@ const LibraryScreen = ({ navigation }: LibraryScreenProps) => {
       sortOrder = LibrarySortOrder.DateAdded_DESC,
       filters,
       includedGenres,
+      excludedGenres,
       setLibrarySettings,
     },
   } = useLibraryContext();
@@ -125,8 +126,8 @@ const LibraryScreen = ({ navigation }: LibraryScreenProps) => {
   useLiveLibraryWhileFocused();
 
   const shownPdfBooks = useMemo(
-    () => filterPdfBooks(pdfBooks, { filters, includedGenres }),
-    [filters, includedGenres, pdfBooks],
+    () => filterPdfBooks(pdfBooks, { filters, includedGenres, excludedGenres }),
+    [excludedGenres, filters, includedGenres, pdfBooks],
   );
   const library = useMemo(
     () => mergePdfBooks(novelLibrary, shownPdfBooks, sortOrder),

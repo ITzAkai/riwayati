@@ -37,6 +37,7 @@ import {
   LibraryGenre,
 } from '@screens/library/utils/genres';
 import { getNovelsWithGenresFromDb } from '@database/queries/StatsQueries';
+import { usePdfBooks } from '@hooks/persisted/usePdfBooks';
 import { showToast } from '@utils/showToast';
 import { getErrorMessage } from '@utils/error';
 import BottomSheet, {
@@ -86,13 +87,14 @@ const FirstRoute = ({ scrollRef }: { scrollRef: Ref<LegendListRef> }) => {
     downloadedOnlyMode = false,
   } = useLibrarySettings();
 
-  const [libraryGenres, setLibraryGenres] = useState<LibraryGenre[]>([]);
+  const { books: pdfBooks } = usePdfBooks();
+  const [novels, setNovels] = useState<{ genres: string | null }[]>([]);
   useEffect(() => {
     let active = true;
     getNovelsWithGenresFromDb()
-      .then(novels => {
+      .then(loaded => {
         if (active) {
-          setLibraryGenres(buildLibraryGenres(novels));
+          setNovels(loaded);
         }
       })
       .catch(error => {
@@ -106,7 +108,10 @@ const FirstRoute = ({ scrollRef }: { scrollRef: Ref<LegendListRef> }) => {
   }, []);
 
   const rows = useMemo<FilterRow[]>(() => {
-    const genres = [...libraryGenres];
+    const genres = buildLibraryGenres([
+      ...novels,
+      ...pdfBooks.map(book => ({ genres: book.genres?.join(',') ?? null })),
+    ]);
     // Keep a selected genre that no novel has any more, so it can be cleared.
     for (const name of [...includedGenres, ...excludedGenres]) {
       if (!genres.some(genre => genre.name === name)) {
@@ -126,7 +131,7 @@ const FirstRoute = ({ scrollRef }: { scrollRef: Ref<LegendListRef> }) => {
           ]
         : []),
     ];
-  }, [excludedGenres, includedGenres, libraryGenres]);
+  }, [excludedGenres, includedGenres, novels, pdfBooks]);
 
   const cycleGenre = (name: string) => {
     const next = nextLibraryFilterState(

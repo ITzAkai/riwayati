@@ -145,8 +145,8 @@ const AppLockGate = ({ children }: PropsWithChildren) => {
           style={[styles.lockScreen, { backgroundColor: theme.background }]}
         >
           <Image
-            source={require('../../../assets/logo.png')}
-            style={[styles.logo, { tintColor: theme.onBackground }]}
+            source={require('../../../assets/native/riwayati_icon.png')}
+            style={styles.logo}
           />
           <Text style={[styles.title, { color: theme.onBackground }]}>
             {getString('appLock.locked')}
@@ -175,6 +175,7 @@ const styles = StyleSheet.create({
     padding: 32,
   },
   logo: {
+    borderRadius: 22,
     height: 96,
     marginBottom: 24,
     width: 96,

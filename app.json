@@ -1,6 +1,6 @@
 {
   "expo": {
-    "version": "0.0.16",
+    "version": "0.0.17",
     "name": "Riwayati",
     "slug": "LNReader",
     "scheme": "lnreader",
@@ -10,11 +10,11 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/native/riwayati_icon.png",
+          "image": "./assets/native/riwayati_splash.png",
           "backgroundColor": "#0B0F1A",
           "resizeMode": "contain",
           "dark": {
-            "image": "./assets/native/riwayati_icon.png",
+            "image": "./assets/native/riwayati_splash.png",
             "backgroundColor": "#0B0F1A"
           },
           "android": {

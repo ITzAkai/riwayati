@@ -36,8 +36,7 @@ export default function OnboardingScreen() {
   return (
     <SafeAreaView style={[{ backgroundColor: theme.background }, styles.root]}>
       <Image
-        source={require('../../../assets/logo.png')}
-        tintColor={theme.primary}
+        source={require('../../../assets/native/riwayati_icon.png')}
         style={styles.logo}
       />
       <Text
@@ -77,6 +76,7 @@ const styles = StyleSheet.create({
     paddingTop: 40,
   },
   logo: {
+    borderRadius: 20,
     width: 90,
     height: 90,
   },
