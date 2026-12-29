@@ -18,7 +18,7 @@ const BUILD_TYPE = Config.BUILD_TYPE;
 
 const GITHUB_PROFILE = 'https://github.com/ITzAkai';
 const GITHUB_REPO = 'https://github.com/ITzAkai/riwayati';
-const GITHUB_RELEASES = 'https://github.com/ITzAkai/riwayati/releases/tag/ipa';
+const GITHUB_RELEASES = 'https://github.com/ITzAkai/riwayati/releases/latest';
 const DISCORD_USERNAME = 'umku';
 
 const AboutScreen = ({ navigation }: AboutScreenProps) => {

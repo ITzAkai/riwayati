@@ -3,6 +3,11 @@ name: Build Riwayati iOS IPA
 on:
   push:
     branches: [main, master]
+    paths-ignore:
+      - '**.md'
+      - '.github/readme-images/**'
+      - 'LICENSE'
+      - '.gitignore'
   workflow_dispatch:
     inputs:
       runner:
@@ -20,7 +25,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: write # publishes the GitHub release the in-app update check reads
 
 env:
   CI: 'true'
@@ -131,3 +136,17 @@ jobs:
           if-no-files-found: error
           retention-days: 30
           compression-level: 0
+
+      # The app reads the version from the latest release's tag (vX.Y.Z).
+      - name: Publish Release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(node --print "require('./app.json').expo.version")"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "$IPA_PATH" --clobber
+          else
+            gh release create "$tag" "$IPA_PATH" --target "$GITHUB_SHA" \
+              --title "Riwayati $tag" --notes "$(git log -1 --pretty=%s)" --latest
+          fi
