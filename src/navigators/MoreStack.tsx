@@ -10,6 +10,7 @@ import AdvancedSettings from '../screens/settings/SettingsAdvancedScreen';
 import GeneralSettings from '../screens/settings/SettingsGeneralScreen/SettingsGeneralScreen';
 import TaskQueue from '../screens/more/TaskQueueScreen';
 import Downloads from '../screens/more/DownloadsScreen';
+import PdfReader from '../screens/more/PdfReaderScreen';
 import AppearanceSettings from '../screens/settings/SettingsAppearanceScreen/SettingsAppearanceScreen';
 import CategoriesScreen from '@screens/Categories/CategoriesScreen';
 import SettingsCustomCode from '@screens/settings/SettingsCustomCodeScreen';
@@ -75,6 +76,7 @@ const MoreStack = () => {
       <Stack.Screen name="Downloads" component={Downloads} />
       <Stack.Screen name="Categories" component={CategoriesScreen} />
       <Stack.Screen name="Statistics" component={StatsScreen} />
+      <Stack.Screen name="PdfReader" component={PdfReader} />
     </Stack.Navigator>
   );
 };

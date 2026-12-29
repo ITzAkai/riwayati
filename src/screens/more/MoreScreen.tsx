@@ -67,6 +67,19 @@ const MoreScreen = ({ navigation }: MoreStackScreenProps) => {
 
         <View style={cardStyle}>
           <List.Item
+            title={'قارئ PDF (PDF Reader)'}
+            description={'فتح ملفات PDF محلية + وضع النص و TTS'}
+            icon="file-pdf-box"
+            right="chevron-right"
+            onPress={() =>
+              navigation.navigate('MoreStack', {
+                screen: 'PdfReader',
+              })
+            }
+            theme={theme}
+          />
+          <List.Divider theme={theme} />
+          <List.Item
             title={'Task Queue'}
             description={taskCount > 0 ? taskCount + ' remaining' : ''}
             icon="progress-download"
