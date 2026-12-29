@@ -98,11 +98,6 @@ const displayPreferences: GeneralPreference[] = [
     description: 'showProgressPercentageDescription',
   },
   {
-    key: 'verticalSeekbar',
-    label: 'verticalSeekbar',
-    description: 'verticalSeekbarDescription',
-  },
-  {
     key: 'removeExtraParagraphSpacing',
     label: 'removeExtraSpacing',
     description: 'removeExtraSpacingDescription',

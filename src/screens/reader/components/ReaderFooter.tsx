@@ -256,7 +256,10 @@ const ChapterFooter = ({
             isDark={theme.isDark}
             interactive={true}
           />
-          <Text style={[styles.percentText, { color: mutedTextColor }]}>
+          <Text
+            numberOfLines={1}
+            style={[styles.percentText, { color: mutedTextColor }]}
+          >
             {displayedPercent}%
           </Text>
 
@@ -296,7 +299,10 @@ const ChapterFooter = ({
             />
           </View>
 
-          <Text style={[styles.percentEndText, { color: mutedTextColor }]}>
+          <Text
+            numberOfLines={1}
+            style={[styles.percentEndText, { color: mutedTextColor }]}
+          >
             100%
           </Text>
         </View>
@@ -355,14 +361,14 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
     fontWeight: '600',
     textAlign: 'right',
-    width: 34,
+    width: 42,
   },
   percentText: {
     fontSize: 12,
     fontVariant: ['tabular-nums'],
     fontWeight: '600',
     textAlign: 'left',
-    width: 34,
+    width: 38,
   },
   sliderCapsule: {
     alignItems: 'center',
