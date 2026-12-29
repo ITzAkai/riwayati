@@ -129,7 +129,7 @@ jobs:
           echo "IPA_PATH=ios/build/$ipa_name" >> "$GITHUB_ENV"
 
       - name: Upload Unsigned IPA
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Riwayati-iOS-unsigned-ipa
           path: ${{ env.IPA_PATH }}
