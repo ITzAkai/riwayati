@@ -388,7 +388,10 @@ const PluginsTabContent = memo(
               theme={theme}
             />
           }
-          contentContainerStyle={!entries.length ? styles.emptyList : undefined}
+          contentContainerStyle={[
+            styles.listContent,
+            !entries.length ? styles.emptyList : undefined,
+          ]}
           recycleItems
           refreshControl={
             <RefreshControl
@@ -436,6 +439,9 @@ const styles = StyleSheet.create({
   },
   listContainer: {
     flex: 1,
+  },
+  listContent: {
+    paddingBottom: 104,
   },
   repositoryNotice: {
     alignItems: 'center',

@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { IconButton } from 'react-native-paper';
+import Icon from '@react-native-vector-icons/material-design-icons';
 import Animated, {
   Easing,
   ReduceMotion,
@@ -34,7 +34,7 @@ const createEntering = (navigationBarHeight: number) => () => {
     opacity: withTiming(1, { duration: 150 }),
   };
   const initialValues = {
-    transform: [{ translateY: 64 + navigationBarHeight }],
+    transform: [{ translateY: 110 + navigationBarHeight }],
     opacity: 0,
   };
   return { initialValues, animations };
@@ -45,7 +45,7 @@ const createExiting = (navigationBarHeight: number) => () => {
   const animations = {
     transform: [
       {
-        translateY: withTiming(64 + navigationBarHeight, {
+        translateY: withTiming(110 + navigationBarHeight, {
           duration: 250,
           easing: fastOutSlowIn,
           reduceMotion: ReduceMotion.System,
@@ -68,23 +68,15 @@ const ChapterFooter = ({
 }: ChapterFooterProps) => {
   const { nextChapter, prevChapter, navigateChapter } = useChapterContext();
   const theme = useTheme();
-  const rippleConfig = {
-    color: theme.rippleColor,
-    borderless: true,
-    radius: 50,
-  };
   const { navigationBarHeight } = useNovelLayout();
 
-  const glassBg = theme.isDark
-    ? 'rgba(22, 22, 26, 0.90)'
-    : 'rgba(248, 248, 252, 0.94)';
   const glassBorder = theme.isDark
-    ? 'rgba(255, 255, 255, 0.14)'
+    ? 'rgba(255, 255, 255, 0.18)'
     : 'rgba(0, 0, 0, 0.10)';
 
   const outerStyle = useMemo(
     () => ({
-      paddingBottom: Math.max(navigationBarHeight, 12),
+      paddingBottom: Math.max(navigationBarHeight, 14),
     }),
     [navigationBarHeight],
   );
@@ -102,70 +94,122 @@ const ChapterFooter = ({
     <Animated.View
       entering={entering}
       exiting={exiting}
+      pointerEvents="box-none"
       style={[styles.footer, outerStyle]}
     >
-      <View style={[styles.capsule, { borderColor: glassBorder }]}>
-        <LiquidGlassBackground
-          cornerRadius={27}
-          isDark={theme.isDark}
-          interactive={true}
-        />
+      {/* Upper floating glass buttons: Play/Chapters (left) & Settings (right) */}
+      <View pointerEvents="box-none" style={styles.upperRow}>
         <Pressable
-          android_ripple={rippleConfig}
-          style={styles.buttonStyles}
-          onPress={() => navigateChapter('PREV')}
+          accessibilityLabel="Chapters"
+          onPress={openDrawer}
+          style={({ pressed }) => [
+            styles.circleBtn,
+            { borderColor: glassBorder, opacity: pressed ? 0.7 : 1 },
+          ]}
         >
-          <IconButton
-            icon="chevron-left"
-            size={24}
-            disabled={!prevChapter}
-            iconColor={theme.onSurface}
+          <LiquidGlassBackground
+            cornerRadius={24}
+            isDark={theme.isDark}
+            interactive={true}
           />
+          <Icon name="play-circle-outline" size={24} color={theme.onSurface} />
         </Pressable>
+
         <Pressable
-          android_ripple={rippleConfig}
-          style={styles.buttonStyles}
-          onPress={() => scrollToStart()}
-        >
-          <IconButton
-            icon="arrow-collapse-up"
-            size={22}
-            iconColor={theme.onSurface}
-          />
-        </Pressable>
-        <Pressable
-          android_ripple={rippleConfig}
-          style={styles.buttonStyles}
-          onPress={() => openDrawer()}
-        >
-          <IconButton
-            icon="format-list-bulleted"
-            size={22}
-            iconColor={theme.onSurface}
-          />
-        </Pressable>
-        <Pressable
-          android_ripple={rippleConfig}
-          style={styles.buttonStyles}
+          accessibilityLabel="Reader settings"
           onPress={openReaderSheet}
+          style={({ pressed }) => [
+            styles.circleBtn,
+            { borderColor: glassBorder, opacity: pressed ? 0.7 : 1 },
+          ]}
         >
-          <IconButton
-            icon="cog-outline"
-            size={22}
-            iconColor={theme.primary}
+          <LiquidGlassBackground
+            cornerRadius={24}
+            isDark={theme.isDark}
+            interactive={true}
           />
+          <Icon name="cog-outline" size={23} color={theme.onSurface} />
         </Pressable>
+      </View>
+
+      {/* Lower floating glass row: <  |  center capsule  |  > */}
+      <View pointerEvents="box-none" style={styles.lowerRow}>
         <Pressable
-          android_ripple={rippleConfig}
-          style={styles.buttonStyles}
-          onPress={() => navigateChapter('NEXT')}
+          accessibilityLabel="Previous chapter"
+          disabled={!prevChapter}
+          onPress={() => navigateChapter('PREV')}
+          style={({ pressed }) => [
+            styles.circleBtn,
+            {
+              borderColor: glassBorder,
+              opacity: !prevChapter ? 0.38 : pressed ? 0.7 : 1,
+            },
+          ]}
         >
-          <IconButton
-            icon="chevron-right"
-            size={24}
-            disabled={!nextChapter}
-            iconColor={theme.onSurface}
+          <LiquidGlassBackground
+            cornerRadius={24}
+            isDark={theme.isDark}
+            interactive={true}
           />
+          <Icon name="chevron-left" size={26} color={theme.onSurface} />
+        </Pressable>
+
+        <View style={[styles.centerPill, { borderColor: glassBorder }]}>
+          <LiquidGlassBackground
+            cornerRadius={24}
+            isDark={theme.isDark}
+            interactive={true}
+          />
+          <Pressable
+            accessibilityLabel="Scroll to top"
+            onPress={scrollToStart}
+            style={({ pressed }) => [
+              styles.pillAction,
+              { opacity: pressed ? 0.65 : 1 },
+            ]}
+          >
+            <Icon name="arrow-collapse-up" size={20} color={theme.onSurface} />
+          </Pressable>
+          <View
+            style={[
+              styles.pillDivider,
+              { backgroundColor: glassBorder },
+            ]}
+          />
+          <Pressable
+            accessibilityLabel="Chapter list"
+            onPress={openDrawer}
+            style={({ pressed }) => [
+              styles.pillAction,
+              { opacity: pressed ? 0.65 : 1 },
+            ]}
+          >
+            <Icon
+              name="format-list-bulleted"
+              size={22}
+              color={theme.primary}
+            />
+          </Pressable>
+        </View>
+
+        <Pressable
+          accessibilityLabel="Next chapter"
+          disabled={!nextChapter}
+          onPress={() => navigateChapter('NEXT')}
+          style={({ pressed }) => [
+            styles.circleBtn,
+            {
+              borderColor: glassBorder,
+              opacity: !nextChapter ? 0.38 : pressed ? 0.7 : 1,
+            },
+          ]}
+        >
+          <LiquidGlassBackground
+            cornerRadius={24}
+            isDark={theme.isDark}
+            interactive={true}
+          />
+          <Icon name="chevron-right" size={26} color={theme.onSurface} />
         </Pressable>
       </View>
     </Animated.View>
@@ -175,30 +219,50 @@ const ChapterFooter = ({
 export default React.memo(ChapterFooter);
 
 const styles = StyleSheet.create({
-  buttonStyles: {
+  centerPill: {
     alignItems: 'center',
-    flex: 1,
-    justifyContent: 'center',
-  },
-  capsule: {
-    alignItems: 'center',
-    borderRadius: 999,
+    borderRadius: 24,
     borderWidth: StyleSheet.hairlineWidth,
+    flex: 1,
     flexDirection: 'row',
-    height: 54,
+    height: 48,
     overflow: 'hidden',
-    paddingHorizontal: 6,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.35,
-    shadowRadius: 14,
-    elevation: 10,
+  },
+  circleBtn: {
+    alignItems: 'center',
+    borderRadius: 24,
+    borderWidth: StyleSheet.hairlineWidth,
+    height: 48,
+    justifyContent: 'center',
+    overflow: 'hidden',
+    width: 48,
   },
   footer: {
     bottom: 0,
-    paddingHorizontal: 16,
+    gap: 10,
+    paddingHorizontal: 14,
     position: 'absolute',
     width: '100%',
     zIndex: 1,
+  },
+  lowerRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 10,
+  },
+  pillAction: {
+    alignItems: 'center',
+    flex: 1,
+    height: '100%',
+    justifyContent: 'center',
+  },
+  pillDivider: {
+    height: 20,
+    width: StyleSheet.hairlineWidth,
+  },
+  upperRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
   },
 });

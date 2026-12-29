@@ -177,6 +177,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   scrollContent: {
-    paddingBottom: 24,
+    paddingBottom: 104,
   },
 });

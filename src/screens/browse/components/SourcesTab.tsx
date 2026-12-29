@@ -241,7 +241,10 @@ export const SourcesTab = memo(
             theme={theme}
           />
         }
-        contentContainerStyle={!entries.length ? styles.emptyList : undefined}
+        contentContainerStyle={[
+          styles.listContent,
+          !entries.length ? styles.emptyList : undefined,
+        ]}
         recycleItems
         renderItem={renderItem}
         showsVerticalScrollIndicator={false}
@@ -271,6 +274,9 @@ const styles = StyleSheet.create({
   },
   emptyList: {
     flexGrow: 1,
+  },
+  listContent: {
+    paddingBottom: 104,
   },
   inlineEmpty: {
     height: 240,

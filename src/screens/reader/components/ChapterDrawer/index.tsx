@@ -20,6 +20,7 @@ import {
   useChapterListStore,
 } from '@components/NativeChapterList';
 import { CHAPTER_BATCH_SIZE } from '@database/constants';
+import { LiquidGlassBackground } from '../../../../../modules/native-glass';
 
 type ButtonProperties = {
   text: string;
@@ -242,16 +243,29 @@ const ChapterDrawer = ({ onClose }: ChapterDrawerProps) => {
 
   return (
     <View style={styles.drawer}>
+      <LiquidGlassBackground
+        cornerRadius={0}
+        isDark={theme.isDark}
+        interactive={false}
+      />
       <View style={styles.headerCtn}>
         <Text style={styles.headerTitle}>{getString('common.chapters')}</Text>
         {onClose ? (
-          <IconButtonV2
-            accessibilityLabel={getString('common.close')}
-            name="close"
-            onPress={onClose}
-            padding={12}
-            theme={theme}
-          />
+          <View style={styles.closePill}>
+            <LiquidGlassBackground
+              cornerRadius={18}
+              isDark={theme.isDark}
+              interactive={true}
+            />
+            <IconButtonV2
+              accessibilityLabel={getString('common.close')}
+              name="close"
+              onPress={onClose}
+              padding={6}
+              size={20}
+              theme={theme}
+            />
+          </View>
         ) : null}
       </View>
       {currentScrollIndex === undefined ? (
@@ -276,13 +290,13 @@ const ChapterDrawer = ({ onClose }: ChapterDrawerProps) => {
       )}
       <View style={styles.footer}>
         <Button
-          mode="contained"
+          mode="outlined"
           style={styles.button}
           title={footerBtnProps.up.text}
           onPress={() => scroll(footerBtnProps.up.index)}
         />
         <Button
-          mode="contained"
+          mode="outlined"
           style={styles.button}
           title={footerBtnProps.down.text}
           onPress={() => scroll(footerBtnProps.down.index)}
@@ -295,36 +309,54 @@ const ChapterDrawer = ({ onClose }: ChapterDrawerProps) => {
 const createStylesheet = (theme: ThemeColors, insets: EdgeInsets) => {
   return StyleSheet.create({
     button: {
-      marginVertical: 4,
+      borderRadius: 999,
+      flex: 1,
+    },
+    closePill: {
+      alignItems: 'center',
+      borderColor: theme.isDark
+        ? 'rgba(255, 255, 255, 0.16)'
+        : 'rgba(0, 0, 0, 0.10)',
+      borderRadius: 18,
+      borderWidth: StyleSheet.hairlineWidth,
+      height: 36,
+      justifyContent: 'center',
+      overflow: 'hidden',
+      width: 36,
     },
     drawer: {
-      backgroundColor: theme.surface,
+      backgroundColor: 'transparent',
       flex: 1,
       paddingTop: insets.top,
     },
     footer: {
-      borderTopColor: theme.outlineVariant,
+      borderTopColor: theme.isDark
+        ? 'rgba(255, 255, 255, 0.10)'
+        : 'rgba(0, 0, 0, 0.08)',
       borderTopWidth: StyleSheet.hairlineWidth,
-      paddingBottom: Math.max(insets.bottom, 8),
-      paddingHorizontal: 16,
-      paddingTop: 8,
+      flexDirection: 'row',
+      gap: 10,
+      paddingBottom: Math.max(insets.bottom, 12),
+      paddingHorizontal: 14,
+      paddingTop: 10,
     },
     headerCtn: {
       alignItems: 'center',
-      borderBottomColor: theme.outlineVariant,
-      borderBottomWidth: 1,
+      borderBottomColor: theme.isDark
+        ? 'rgba(255, 255, 255, 0.10)'
+        : 'rgba(0, 0, 0, 0.08)',
+      borderBottomWidth: StyleSheet.hairlineWidth,
       flexDirection: 'row',
-      minHeight: 64,
-      paddingLeft: 16,
-      paddingRight: 4,
+      minHeight: 56,
+      paddingHorizontal: 16,
       paddingVertical: 8,
     },
     headerTitle: {
       color: theme.onSurface,
       flex: 1,
       fontSize: 20,
-      fontWeight: '600',
-      lineHeight: 28,
+      fontWeight: '700',
+      lineHeight: 26,
     },
   });
 };
