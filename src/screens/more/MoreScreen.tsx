@@ -37,23 +37,6 @@ const MoreScreen = ({ navigation }: MoreStackScreenProps) => {
   const enableIncognitoMode = () =>
     setLibrarySettings({ incognitoMode: !incognitoMode });
 
-  useEffect(
-    () =>
-      navigation.addListener('tabPress', e => {
-        if (navigation.isFocused()) {
-          e.preventDefault();
-
-          navigation.navigate('MoreStack', {
-            screen: 'SettingsStack',
-            params: {
-              screen: 'Settings',
-            },
-          });
-        }
-      }),
-    [navigation],
-  );
-
   return (
     <SafeAreaView excludeTop excludeBottom>
       <ScrollView contentContainerStyle={styles.scrollContent}>

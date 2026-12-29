@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Platform } from 'react-native';
 import DeviceInfo from 'react-native-device-info';
 
 import { newer } from '@utils/compareVersion';
@@ -30,7 +31,7 @@ export interface AppRelease {
 }
 
 const LATEST_RELEASE_URL =
-  'https://api.github.com/repos/LNReader/lnreader/releases/latest';
+  'https://api.github.com/repos/ITzAkai/riwayati/releases/latest';
 const LAST_UPDATE_CHECK_KEY = 'LAST_UPDATE_CHECK';
 const IGNORED_UPDATE_VERSION_KEY = 'IGNORED_UPDATE_VERSION';
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
@@ -38,6 +39,13 @@ const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 const getReleaseDownloadUrl = async (
   assets: GithubReleaseAsset[] = [],
 ): Promise<string | undefined> => {
+  if (Platform.OS === 'ios') {
+    const ipaAsset = assets.find(
+      asset => asset.name?.endsWith('.ipa') && asset.browser_download_url,
+    );
+    return ipaAsset?.browser_download_url;
+  }
+
   const apkAssets = assets.filter(asset => {
     return asset.name?.endsWith('.apk') && asset.browser_download_url;
   });
@@ -76,7 +84,10 @@ const shouldCheckForUpdate = (): boolean => {
 };
 
 const isNewerVersion = (versionTag: string): boolean => {
-  const normalizedVersion = versionTag.replace(/[^\d.]/, '');
+  const normalizedVersion = versionTag.replace(/^v/i, '').trim();
+  if (!/^\d+\.\d+\.\d+/.test(normalizedVersion)) {
+    return false;
+  }
   return newer(normalizedVersion, `${version}`);
 };
 

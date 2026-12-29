@@ -1,7 +1,8 @@
 import React, { useCallback, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Text } from 'react-native-paper';
+import Icon from '@react-native-vector-icons/material-design-icons';
 import { IconButtonV2, Menu } from '../../../components';
 import Animated, {
   Easing,
@@ -32,6 +33,8 @@ interface ReaderAppbarProps {
   openInWebView: () => void;
   openInBrowser: () => void;
   shareChapter: () => void;
+  onOpenChapters: () => void;
+  chaptersOpen: boolean;
 }
 
 const fastOutSlowIn = Easing.bezier(0.4, 0.0, 0.2, 1.0);
@@ -51,22 +54,26 @@ const ReaderAppbar = ({
   openInWebView,
   openInBrowser,
   shareChapter,
+  onOpenChapters,
+  chaptersOpen,
 }: ReaderAppbarProps) => {
   const { chapter, novel, refetch } = useChapterContext();
   const { statusBarHeight } = useNovelLayout();
   const [menuVisible, setMenuVisible] = useState(false);
 
-  const glassBg = theme.isDark
-    ? 'rgba(22, 22, 26, 0.88)'
-    : 'rgba(248, 248, 252, 0.92)';
   const glassBorder = theme.isDark
-    ? 'rgba(255, 255, 255, 0.14)'
+    ? 'rgba(255, 255, 255, 0.22)'
     : 'rgba(0, 0, 0, 0.10)';
+  const iconColor = theme.isDark ? '#FFFFFF' : theme.onSurface;
 
   const runMenuAction = useCallback((action: () => void) => {
     setMenuVisible(false);
     action();
   }, []);
+
+  const handleToggleBookmark = useCallback(() => {
+    bookmarkChapter(chapter.id).then(() => setBookmarked(current => !current));
+  }, [chapter.id, setBookmarked]);
 
   const entering = () => {
     'worklet';
@@ -120,89 +127,102 @@ const ReaderAppbar = ({
     >
       <View style={styles.appbar}>
         <View style={[styles.circlePill, { borderColor: glassBorder }]}>
-          <LiquidGlassBackground cornerRadius={22} isDark={theme.isDark} interactive={true} />
+          <LiquidGlassBackground
+            cornerRadius={22}
+            isDark={theme.isDark}
+            interactive={true}
+          />
           <IconButtonV2
             name="chevron-left"
             onPress={goBack}
-            color={theme.onSurface}
+            color={iconColor}
             size={26}
             padding={8}
             theme={theme}
           />
         </View>
-        <View style={[styles.centerPill, { borderColor: glassBorder }]}>
-          <LiquidGlassBackground cornerRadius={22} isDark={theme.isDark} interactive={false} />
+
+        <Pressable
+          accessibilityLabel={getString('common.chapters')}
+          onPress={onOpenChapters}
+          style={({ pressed }) => [
+            styles.centerPill,
+            { borderColor: glassBorder, opacity: pressed ? 0.72 : 1 },
+          ]}
+        >
+          <LiquidGlassBackground
+            cornerRadius={22}
+            isDark={theme.isDark}
+            interactive={true}
+          />
           <Text
-            style={[styles.subtitle, { color: theme.onSurface }]}
+            style={[styles.chapterTitle, { color: iconColor }]}
             numberOfLines={1}
           >
             {chapter.name}
           </Text>
-          <Text
-            style={[styles.title, { color: theme.onSurfaceVariant }]}
-            numberOfLines={1}
+          <Icon
+            name={chaptersOpen ? 'chevron-up' : 'chevron-down'}
+            size={18}
+            color={theme.isDark ? 'rgba(255,255,255,0.75)' : theme.onSurfaceVariant}
+          />
+        </Pressable>
+
+        <View style={[styles.circlePill, { borderColor: glassBorder }]}>
+          <LiquidGlassBackground
+            cornerRadius={22}
+            isDark={theme.isDark}
+            interactive={true}
+          />
+          <Menu
+            visible={menuVisible}
+            onDismiss={() => setMenuVisible(false)}
+            anchor={
+              <IconButtonV2
+                accessibilityLabel={getString('common.moreOptions')}
+                name="dots-horizontal"
+                size={22}
+                padding={8}
+                onPress={() => setMenuVisible(true)}
+                color={iconColor}
+                theme={theme}
+              />
+            }
           >
-            {novel.name}
-          </Text>
-        </View>
-        <View style={[styles.actionGroupPill, { borderColor: glassBorder }]}>
-          <LiquidGlassBackground cornerRadius={22} isDark={theme.isDark} interactive={true} />
-          <IconButtonV2
-            name={searchVisible ? 'close' : 'magnify'}
-            size={22}
-            padding={8}
-            onPress={() => setSearchVisible(current => !current)}
-            color={searchVisible ? theme.primary : theme.onSurface}
-            theme={theme}
-          />
-          <IconButtonV2
-            name={bookmarked ? 'bookmark' : 'bookmark-outline'}
-            size={22}
-            padding={8}
-            onPress={() => {
-              bookmarkChapter(chapter.id).then(() =>
-                setBookmarked(!bookmarked),
-              );
-            }}
-            color={bookmarked ? theme.primary : theme.onSurface}
-            theme={theme}
-          />
-          {!novel.isLocal ? (
-            <Menu
-              visible={menuVisible}
-              onDismiss={() => setMenuVisible(false)}
-              anchor={
-                <IconButtonV2
-                  accessibilityLabel={getString('common.moreOptions')}
-                  name="dots-horizontal"
-                  size={22}
-                  padding={8}
-                  onPress={() => setMenuVisible(true)}
-                  color={theme.onSurface}
-                  theme={theme}
-                />
+            <Menu.Item
+              title={searchVisible ? getString('common.close') : getString('common.search')}
+              onPress={() =>
+                runMenuAction(() => setSearchVisible(current => !current))
               }
-            >
-              <Menu.Item
-                title={getString('webview.refresh')}
-                onPress={() => runMenuAction(refetch)}
-              />
-              <Menu.Item
-                title={getString('webview.openInWebView')}
-                onPress={() => runMenuAction(openInWebView)}
-              />
-              <Menu.Item
-                title={getString('webview.openInBrowser')}
-                onPress={() => runMenuAction(openInBrowser)}
-              />
-              <Menu.Item
-                title={getString('webview.share')}
-                onPress={() => runMenuAction(shareChapter)}
-              />
-            </Menu>
-          ) : null}
+            />
+            <Menu.Item
+              title={bookmarked ? 'Remove bookmark' : 'Bookmark chapter'}
+              onPress={() => runMenuAction(handleToggleBookmark)}
+            />
+            {!novel.isLocal ? (
+              <>
+                <Menu.Item
+                  title={getString('webview.refresh')}
+                  onPress={() => runMenuAction(refetch)}
+                />
+                <Menu.Item
+                  title={getString('webview.openInWebView')}
+                  onPress={() => runMenuAction(openInWebView)}
+                />
+                <Menu.Item
+                  title={getString('webview.openInBrowser')}
+                  onPress={() => runMenuAction(openInBrowser)}
+                />
+                <Menu.Item
+                  title={getString('webview.share')}
+                  onPress={() => runMenuAction(shareChapter)}
+                />
+              </>
+            ) : null}
+          </Menu>
         </View>
       </View>
+
       {searchVisible ? (
         <ReaderSearchbar
           theme={theme}
@@ -220,31 +240,29 @@ const ReaderAppbar = ({
 export default ReaderAppbar;
 
 const styles = StyleSheet.create({
-  actionGroupPill: {
-    alignItems: 'center',
-    borderRadius: 999,
-    borderWidth: StyleSheet.hairlineWidth,
-    flexDirection: 'row',
-    height: 44,
-    overflow: 'hidden',
-    paddingHorizontal: 2,
-  },
   appbar: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: 8,
+    gap: 10,
     minHeight: 52,
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
   },
   centerPill: {
     alignItems: 'center',
     borderRadius: 999,
     borderWidth: StyleSheet.hairlineWidth,
     flex: 1,
-    justifyContent: 'center',
+    flexDirection: 'row',
+    gap: 4,
     height: 44,
+    justifyContent: 'center',
     overflow: 'hidden',
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
+  },
+  chapterTitle: {
+    flexShrink: 1,
+    fontSize: 14,
+    fontWeight: '600',
   },
   circlePill: {
     alignItems: 'center',
@@ -260,15 +278,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 0,
     width: '100%',
-    zIndex: 1,
-  },
-  subtitle: {
-    fontSize: 13,
-    fontWeight: '600',
-    lineHeight: 16,
-  },
-  title: {
-    fontSize: 11,
-    lineHeight: 14,
+    zIndex: 10,
   },
 });

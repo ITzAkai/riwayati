@@ -107,20 +107,6 @@ const UpdatesScreen = ({ navigation }: UpdateScreenProps) => {
     [getUpdates],
   );
 
-  useEffect(
-    () =>
-      navigation.addListener('tabPress', e => {
-        if (navigation.isFocused()) {
-          e.preventDefault();
-
-          navigation.navigate('MoreStack', {
-            screen: 'TaskQueue',
-          });
-        }
-      }),
-    [navigation],
-  );
-
   return (
     <SafeAreaView excludeBottom>
       <SearchbarV2

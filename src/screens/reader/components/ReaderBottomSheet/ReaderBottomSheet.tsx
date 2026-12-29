@@ -1,4 +1,5 @@
 import {
+  Pressable,
   ScrollView,
   StyleProp,
   StyleSheet,
@@ -196,10 +197,66 @@ const GeneralTab = React.memo(({ scrollRef }: TabProps) => {
     [settings, theme, toggleSetting],
   );
 
+  const playAction = settings.playButtonAction ?? 'tts';
+
   // Two small fixed groups: virtualising them costs more to mount and measure
   // than simply drawing them, and this runs while the sheet is opening.
   return (
     <ScrollView ref={scrollRef}>
+      <List.SubHeader theme={theme}>Play button action</List.SubHeader>
+      <View
+        style={[
+          styles.segmentedRow,
+          {
+            backgroundColor: theme.isDark
+              ? 'rgba(255, 255, 255, 0.06)'
+              : 'rgba(0, 0, 0, 0.05)',
+            borderColor: theme.isDark
+              ? 'rgba(255, 255, 255, 0.12)'
+              : 'rgba(0, 0, 0, 0.08)',
+          },
+        ]}
+      >
+        {(
+          [
+            { key: 'tts', label: 'TTS (Read aloud)' },
+            { key: 'autoScroll', label: 'Auto-scroll' },
+          ] as const
+        ).map(opt => {
+          const active = playAction === opt.key;
+          return (
+            <Pressable
+              key={opt.key}
+              onPress={() =>
+                setChapterGeneralSettings({ playButtonAction: opt.key })
+              }
+              style={[
+                styles.segmentedBtn,
+                active
+                  ? {
+                      backgroundColor: theme.isDark
+                        ? 'rgba(255, 255, 255, 0.16)'
+                        : 'rgba(255, 255, 255, 0.94)',
+                    }
+                  : null,
+              ]}
+            >
+              <Text
+                style={[
+                  styles.segmentedLabel,
+                  {
+                    color: active ? theme.onSurface : theme.onSurfaceVariant,
+                    fontWeight: active ? '700' : '500',
+                  },
+                ]}
+              >
+                {opt.label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+
       <List.SubHeader theme={theme}>
         {getString('readerScreen.bottomSheet.display')}
       </List.SubHeader>
@@ -331,6 +388,24 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingBottom: 20,
     paddingTop: 8,
+  },
+  segmentedBtn: {
+    alignItems: 'center',
+    borderRadius: 999,
+    flex: 1,
+    justifyContent: 'center',
+    paddingVertical: 9,
+  },
+  segmentedLabel: {
+    fontSize: 13.5,
+  },
+  segmentedRow: {
+    borderRadius: 999,
+    borderWidth: StyleSheet.hairlineWidth,
+    flexDirection: 'row',
+    marginBottom: 8,
+    marginHorizontal: 16,
+    padding: 3,
   },
   tabBar: {
     elevation: 0,

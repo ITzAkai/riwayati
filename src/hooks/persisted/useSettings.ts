@@ -251,6 +251,7 @@ export interface ChapterGeneralSettings {
   bionicReading: boolean;
   tapToScroll: boolean;
   TTSEnable: boolean;
+  playButtonAction?: 'tts' | 'autoScroll';
   invertVolumeButtons: boolean;
   pageReaderDisableAnimation: boolean;
   infiniteScroll: boolean;
@@ -391,11 +392,12 @@ export const initialChapterGeneralSettings: ChapterGeneralSettings = {
   autoScroll: false,
   autoScrollInterval: 10,
   autoScrollOffset: null,
-  verticalSeekbar: true,
+  verticalSeekbar: false,
   removeExtraParagraphSpacing: false,
   bionicReading: false,
   tapToScroll: false,
   TTSEnable: true,
+  playButtonAction: 'tts',
   invertVolumeButtons: false,
   pageReaderDisableAnimation: false,
   infiniteScroll: false,

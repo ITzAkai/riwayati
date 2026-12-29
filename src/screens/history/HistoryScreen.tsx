@@ -95,28 +95,6 @@ const HistoryScreen = ({ navigation }: HistoryScreenProps) => {
     }
   };
 
-  useEffect(
-    () =>
-      navigation.addListener('tabPress', e => {
-        const lastNovel = history[0];
-        if (navigation.isFocused() && lastNovel) {
-          e.preventDefault();
-
-          navigation.navigate('ReaderStack', {
-            screen: 'Novel',
-            params: {
-              name: lastNovel.novelName,
-              path: lastNovel.novelPath,
-              cover: lastNovel.novelCover,
-              pluginId: lastNovel.pluginId,
-              inLibrary: lastNovel.inLibrary,
-            },
-          });
-        }
-      }),
-    [navigation, history],
-  );
-
   return (
     <SafeAreaView excludeBottom>
       <SearchbarV2

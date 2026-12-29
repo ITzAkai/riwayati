@@ -185,18 +185,6 @@ const LibraryScreen = ({ navigation }: LibraryScreenProps) => {
     return false;
   });
 
-  useEffect(
-    () =>
-      navigation.addListener('tabPress', e => {
-        if (navigation.isFocused()) {
-          e.preventDefault();
-
-          bottomSheetRef.current?.present?.();
-        }
-      }),
-    [navigation],
-  );
-
   const searchbarPlaceholder =
     selectedNovelIds.length === 0
       ? getString('libraryScreen.searchbar')

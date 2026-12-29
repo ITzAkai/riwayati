@@ -1,4 +1,5 @@
 #TTS-Controller {
+  display: none !important;
   align-items: center;
   background: color-mix(
     in srgb,

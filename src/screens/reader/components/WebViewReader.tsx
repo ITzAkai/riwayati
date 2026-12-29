@@ -90,6 +90,8 @@ type WebViewReaderProps = {
   onTouchStart?(): void;
   onSearchResult(result: ReaderSearchResult): void;
   searchTextRef: React.MutableRefObject<string>;
+  onTtsStateChange?: (playing: boolean) => void;
+  onProgressChange?: (percent: number) => void;
 };
 
 const onLogMessage = (payload: { nativeEvent: { data: string } }) => {
@@ -208,6 +210,8 @@ const WebViewReader: React.FC<WebViewReaderProps> = ({
   searchTextRef,
   searchVisibleRef,
   hiddenRef,
+  onTtsStateChange,
+  onProgressChange,
 }) => {
   const {
     novel,
@@ -344,6 +348,7 @@ const WebViewReader: React.FC<WebViewReaderProps> = ({
   useEffect(() => {
     ttsStateRef.current = ttsState;
     isTTSReadingRef.current = ttsState === 'playing';
+    onTtsStateChange?.(ttsState === 'playing');
     if (ttsState === 'idle' || ttsState === 'error') {
       cancelTtsTransition();
     }
@@ -1158,6 +1163,7 @@ const WebViewReader: React.FC<WebViewReaderProps> = ({
               // document are unknown to `saveProgress` and ignored.
               if (event.data && typeof event.data === 'number') {
                 saveProgress(event.data, event.chapterId);
+                onProgressChange?.(Math.max(0, Math.min(100, event.data)));
               }
               break;
             case 'chapter-change':

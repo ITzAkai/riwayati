@@ -33,17 +33,6 @@ const BrowseScreen = ({ navigation }: BrowseScreenProps) => {
     [navigation],
   );
 
-  useEffect(
-    () =>
-      navigation.addListener('tabPress', event => {
-        if (!navigation.isFocused()) return;
-
-        event.preventDefault();
-        openGlobalSearch();
-      }),
-    [navigation, openGlobalSearch],
-  );
-
   const searchbarActions = useMemo(
     () =>
       [
