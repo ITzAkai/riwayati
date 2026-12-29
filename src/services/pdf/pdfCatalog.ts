@@ -33,7 +33,8 @@ const readGenres = (value: unknown): string[] | undefined => {
     [value]
       .flat()
       .filter(genre => typeof genre === 'string')
-      .join(','),
+      .join(',')
+      .replace(/،/g, ','),
   );
   return genres.length ? [...new Set(genres)] : undefined;
 };

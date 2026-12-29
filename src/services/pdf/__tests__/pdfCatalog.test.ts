@@ -9,7 +9,7 @@ const respondWith = (json: unknown) => {
 it('reads catalog genres of any shape', async () => {
   respondWith([
     { id: 'a', title: 'A', genres: ['رواية', ' رواية', 3, null, 'خيال'] },
-    { id: 'b', title: 'B', genres: 'شعر, أدب' },
+    { id: 'b', title: 'B', genres: 'شعر، أدب' },
     { id: 'c', title: 'C', genres: { name: 'x' } },
     { id: 'd', title: 'D' },
   ]);
