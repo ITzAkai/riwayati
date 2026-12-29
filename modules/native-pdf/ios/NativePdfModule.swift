@@ -1,6 +1,7 @@
 import ExpoModulesCore
 import PDFKit
 import UIKit
+import Vision
 
 public class NativePdfModule: Module {
   public func definition() -> ModuleDefinition {
@@ -31,6 +32,16 @@ public class NativePdfModule: Module {
       return page.string ?? ""
     }
 
+    AsyncFunction("recognizePageText") { (uriString: String, pageIndex: Int) -> [[String: Any]] in
+      guard let url = resolveFileURL(uriString),
+            let doc = PDFDocument(url: url),
+            let page = pageIndex >= 0 && pageIndex < doc.pageCount ? doc.page(at: pageIndex) : nil,
+            let image = pageImage(page) else {
+        throw Exception(name: "PDFPageError", description: "Could not draw the PDF page.")
+      }
+      return try recognizeText(in: image)
+    }
+
     View(NativePdfView.self) {
       Events("onPageChange")
 
@@ -52,6 +63,54 @@ public class NativePdfModule: Module {
         view.setDarkMode(darkMode)
       }
     }
+  }
+}
+
+/// The page as a picture, large enough to read small print from.
+private func pageImage(_ page: PDFPage) -> CGImage? {
+  let bounds = page.bounds(for: .cropBox)
+  guard bounds.width > 0, bounds.height > 0 else { return nil }
+  let scale = 2400 / max(bounds.width, bounds.height)
+  let isSideways = page.rotation % 180 != 0
+  let size = CGSize(
+    width: (isSideways ? bounds.height : bounds.width) * scale,
+    height: (isSideways ? bounds.width : bounds.height) * scale
+  )
+  let format = UIGraphicsImageRendererFormat()
+  format.scale = 1
+  format.opaque = true
+  let image = UIGraphicsImageRenderer(size: size, format: format).image { context in
+    UIColor.white.setFill()
+    context.fill(CGRect(origin: .zero, size: size))
+    page.thumbnail(of: size, for: .cropBox).draw(in: CGRect(origin: .zero, size: size))
+  }
+  return image.cgImage
+}
+
+/// The lines Vision reads in the picture, each with its place on the page:
+/// from 0 to 1, starting at the bottom left.
+private func recognizeText(in image: CGImage) throws -> [[String: Any]] {
+  let request = VNRecognizeTextRequest()
+  request.recognitionLevel = .accurate
+  request.usesLanguageCorrection = true
+  // A line of a book is smaller than the default limit, 1/32 of the page
+  request.minimumTextHeight = 0.005
+  // Which languages there are depends on the iOS version; an unknown one makes the request fail
+  guard let arabic = try request.supportedRecognitionLanguages().first(where: { $0.hasPrefix("ar-") }) else {
+    throw Exception(name: "PDFTextRecognitionError", description: "This iOS version cannot recognize Arabic text.")
+  }
+  request.recognitionLanguages = [arabic, "en-US"]
+  try VNImageRequestHandler(cgImage: image, options: [:]).perform([request])
+  return (request.results ?? []).compactMap { line -> [String: Any]? in
+    guard let text = line.topCandidates(1).first?.string else { return nil }
+    let box = line.boundingBox
+    return [
+      "text": text,
+      "x": Double(box.minX),
+      "y": Double(box.minY),
+      "width": Double(box.width),
+      "height": Double(box.height)
+    ]
   }
 }
 

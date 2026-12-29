@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { EmptyView } from '@components';
@@ -9,10 +15,10 @@ import type { PdfReaderScreenProps } from '@navigators/types';
 import { useTtsSession } from '@screens/reader/hooks/useTtsSession';
 import { toNativeTtsSettings } from '@screens/reader/utils/ttsSettings';
 import { pdfFileExists, resolvePdfUri } from '@services/pdf/pdfFiles';
+import { loadPdfParagraphs } from '@services/pdf/pdfText';
 import { showToast } from '@utils/showToast';
 import {
   NativePdfView,
-  getPdfPageText,
   type PdfPageChangeEvent,
 } from '../../../modules/native-pdf';
 import {
@@ -21,12 +27,6 @@ import {
   type PdfReaderMode,
 } from './components/PdfReaderControls';
 import PdfTextPage from './components/PdfTextPage';
-
-const splitIntoParagraphs = (raw: string): string[] =>
-  raw
-    .split(/\r?\n+/)
-    .map(line => line.replace(/\s+/g, ' ').trim())
-    .filter(line => line.length > 0);
 
 const PdfReaderScreen = ({ navigation, route }: PdfReaderScreenProps) => {
   const theme = useTheme();
@@ -48,15 +48,29 @@ const PdfReaderScreen = ({ navigation, route }: PdfReaderScreenProps) => {
   const [totalPages, setTotalPages] = useState(book?.pageCount ?? 0);
   const [darkMode, setDarkMode] = useState(theme.isDark);
   const [fontSize, setFontSize] = useState(19);
-  const [pageText, setPageText] = useState<{ page: number; text: string }>();
+  const [pageText, setPageText] = useState<{
+    page: number;
+    paragraphs: string[];
+  }>();
+  const pageCacheRef = useRef(new Map<number, Promise<string[]>>());
+  /** Changes when speech is started or stopped, which ends an older start. */
+  const playRequestRef = useRef(0);
 
   const {
     command: runTtsCommand,
+    error: ttsError,
     loadAndPlay,
     state: ttsState,
   } = useTtsSession();
 
+  useEffect(() => {
+    if (ttsError) {
+      showToast(ttsError);
+    }
+  }, [ttsError]);
+
   const stopTts = useCallback(() => {
+    playRequestRef.current += 1;
     runTtsCommand('stop');
   }, [runTtsCommand]);
 
@@ -79,28 +93,118 @@ const PdfReaderScreen = ({ navigation, route }: PdfReaderScreenProps) => {
     [bookId, updateProgress],
   );
 
+  const loadPage = useCallback(
+    (page: number) => {
+      const cached = pageCacheRef.current.get(page);
+      if (cached) {
+        return cached;
+      }
+      const loading = loadPdfParagraphs(bookUri ?? '', page);
+      pageCacheRef.current.set(page, loading);
+      // Not kept, so that opening the page again tries again.
+      loading.catch(() => pageCacheRef.current.delete(page));
+      return loading;
+    },
+    [bookUri],
+  );
+
   useEffect(() => {
     if (!bookUri || mode !== 'text') {
       return;
     }
     let cancelled = false;
-    const show = (text: string) => {
+    const show = (paragraphs: string[]) => {
       if (!cancelled) {
-        setPageText({ page: currentPage, text });
+        setPageText({ page: currentPage, paragraphs });
       }
     };
-    getPdfPageText(bookUri, currentPage).then(show, () => show(''));
+    // Reading a picture takes a moment, so pages that are flipped past are skipped.
+    const timer = setTimeout(() => {
+      loadPage(currentPage).then(show, () => {
+        show([]);
+        if (!cancelled) {
+          showToast(getString('pdfScreen.textUnreadable'));
+        }
+      });
+    }, 200);
     return () => {
       cancelled = true;
+      clearTimeout(timer);
     };
-  }, [bookUri, currentPage, mode]);
+  }, [bookUri, currentPage, loadPage, mode]);
 
-  const loadedText = pageText?.page === currentPage ? pageText.text : undefined;
-  const paragraphs = useMemo(
-    () =>
-      loadedText === undefined ? undefined : splitIntoParagraphs(loadedText),
-    [loadedText],
-  );
+  const paragraphs =
+    pageText?.page === currentPage ? pageText.paragraphs : undefined;
+
+  const goToPage = (page: number) => {
+    setCurrentPage(page);
+    setTargetPage(page);
+    if (bookId) {
+      updateProgress(bookId, page, totalPages);
+    }
+  };
+
+  const labelOf = (page: number) =>
+    getString('pdfScreen.page', {
+      page: page + 1,
+      total: Math.max(1, totalPages),
+    });
+
+  /** Speaks from a page on, passing over pages without text. */
+  const playFrom = async (firstPage: number) => {
+    const request = ++playRequestRef.current;
+    const isCurrent = () => request === playRequestRef.current;
+    for (let page = firstPage; page < Math.max(1, totalPages); page++) {
+      let queue: string[];
+      try {
+        queue = await loadPage(page);
+      } catch {
+        if (isCurrent()) {
+          stopTts();
+          showToast(getString('pdfScreen.textUnreadable'));
+        }
+        return;
+      }
+      if (!isCurrent()) {
+        return;
+      }
+      if (queue.length > 0) {
+        if (page !== currentPage) {
+          goToPage(page);
+        }
+        const hasNext = page < totalPages - 1;
+        if (hasNext) {
+          // Read ahead, so that speech goes on without a gap.
+          loadPage(page + 1).catch(() => undefined);
+        }
+        void loadAndPlay(
+          queue,
+          0,
+          { novelName: book?.title ?? '', chapterName: labelOf(page) },
+          toNativeTtsSettings(readerSettings.tts),
+          hasNext,
+        );
+        return;
+      }
+      if (ttsState !== 'loading') {
+        // Asked for this page, not on the way from an earlier one.
+        break;
+      }
+    }
+    stopTts();
+    showToast(getString('pdfScreen.noTextForTts'));
+  };
+
+  // The native player is "loading" once it has read a page that others follow.
+  const playNextPage = useEffectEvent(() => {
+    void playFrom(currentPage + 1);
+  });
+  useEffect(() => {
+    if (ttsState === 'loading') {
+      // oxlint-disable-next-line react/set-state-in-effect -- set after a page is read
+      playNextPage();
+    }
+  }, [ttsState]);
 
   if (!book) {
     return (
@@ -120,38 +224,23 @@ const PdfReaderScreen = ({ navigation, route }: PdfReaderScreenProps) => {
     );
   }
 
-  const pageLabel = getString('pdfScreen.page', {
-    page: currentPage + 1,
-    total: Math.max(1, totalPages),
-  });
-
   const toggleTts = () => {
     if (ttsState === 'playing') {
       runTtsCommand('pause');
     } else if (ttsState === 'paused') {
       runTtsCommand('play');
-    } else if (!paragraphs?.length) {
-      showToast(getString('pdfScreen.noTextForTts'));
+    } else if (ttsState === 'loading') {
+      stopTts();
     } else {
-      void loadAndPlay(
-        paragraphs,
-        0,
-        { novelName: book.title, chapterName: pageLabel },
-        toNativeTtsSettings(readerSettings.tts),
-        false,
-      );
+      void playFrom(currentPage);
     }
   };
 
   const stepPage = (delta: number) => {
     stopTts();
-    const next = Math.max(
-      0,
-      Math.min(Math.max(0, totalPages - 1), currentPage + delta),
+    goToPage(
+      Math.max(0, Math.min(Math.max(0, totalPages - 1), currentPage + delta)),
     );
-    setCurrentPage(next);
-    setTargetPage(next);
-    updateProgress(book.id, next, totalPages);
   };
 
   return (
@@ -191,10 +280,10 @@ const PdfReaderScreen = ({ navigation, route }: PdfReaderScreenProps) => {
       <PdfBottomControls
         canGoBack={currentPage > 0}
         canGoForward={totalPages === 0 || currentPage < totalPages - 1}
-        isPlaying={ttsState === 'playing'}
+        isPlaying={ttsState === 'playing' || ttsState === 'loading'}
         onStep={stepPage}
         onToggleTts={mode === 'text' ? toggleTts : undefined}
-        pageLabel={pageLabel}
+        pageLabel={labelOf(currentPage)}
         theme={theme}
       />
     </View>

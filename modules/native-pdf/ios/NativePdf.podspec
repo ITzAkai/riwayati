@@ -11,7 +11,7 @@ Pod::Spec.new do |s|
   s.static_framework = true
 
   s.dependency 'ExpoModulesCore'
-  s.frameworks = 'PDFKit', 'UIKit'
+  s.frameworks = 'PDFKit', 'UIKit', 'Vision'
 
   s.source_files = "**/*.{h,m,swift}"
 end

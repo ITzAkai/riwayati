@@ -24,6 +24,15 @@ export interface PdfPageChangeEvent {
   };
 }
 
+/** A line read from the picture of a page. Places go from 0 to 1, from the bottom left. */
+export interface RecognizedLine {
+  text: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 interface NativePdfViewProps {
   uri: string;
   initialPage?: number;
@@ -36,6 +45,7 @@ interface NativePdfViewProps {
 interface NativePdfModuleType {
   getInfo(uri: string): Promise<PdfInfo>;
   getPageText(uri: string, pageIndex: number): Promise<string>;
+  recognizePageText(uri: string, pageIndex: number): Promise<RecognizedLine[]>;
 }
 
 let NativePdfModuleImpl: NativePdfModuleType | null = null;
@@ -77,6 +87,17 @@ export async function getPdfPageText(
     return '';
   }
   return NativePdfModuleImpl.getPageText(uri, pageIndex);
+}
+
+/** Reads the page from its picture, for pages without usable text. */
+export async function recognizePdfPageText(
+  uri: string,
+  pageIndex: number,
+): Promise<RecognizedLine[]> {
+  if (!NativePdfModuleImpl) {
+    return [];
+  }
+  return NativePdfModuleImpl.recognizePageText(uri, pageIndex);
 }
 
 export function NativePdfView(props: NativePdfViewProps) {

@@ -667,6 +667,7 @@ export interface StringMap {
   'pdfScreen.storeTitle': 'string';
   'pdfScreen.textMode': 'string';
   'pdfScreen.textSize': 'string';
+  'pdfScreen.textUnreadable': 'string';
   'readerScreen.bottomSheet.alignCenter': 'string';
   'readerScreen.bottomSheet.alignJustify': 'string';
   'readerScreen.bottomSheet.alignLeft': 'string';

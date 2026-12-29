@@ -1035,6 +1035,7 @@
     "storeDesc": "كتب عربية للتحميل",
     "storeTitle": "كتب PDF",
     "textMode": "نص",
-    "textSize": "حجم النص"
+    "textSize": "حجم النص",
+    "textUnreadable": "تعذّرت قراءة النص في هذه الصفحة. حاول مرة أخرى أو انتقل إلى عرض PDF."
   }
 }

@@ -775,7 +775,8 @@
     "storeDesc": "Arabic books to download",
     "storeTitle": "PDF books",
     "textMode": "Text",
-    "textSize": "Text size"
+    "textSize": "Text size",
+    "textUnreadable": "Couldn't read the text on this page. Try again, or switch to PDF view."
   },
   "readerScreen": {
     "bottomSheet": {
