@@ -22,13 +22,23 @@ final class HybridTtsFactory: HybridTtsFactorySpec {
         language: "ar-XA"
       )
     }
-    // SILMA runs on the person's own computer, which needs its address
+    // Local computer TTS engines (each needs the computer's LAN address)
     let silma = TtsVoice(
       identifier: RemoteTtsPlayer.silmaPrefix + "fusha",
       name: "SILMA (your computer)",
       language: "ar-SA"
     )
-    let voices = (google + [silma] + AVSpeechSynthesisVoice.speechVoices()
+    let audar = TtsVoice(
+      identifier: RemoteTtsPlayer.audarPrefix + "demo_male_2",
+      name: "Audar-TTS demo_male_2 (your computer)",
+      language: "ar-SA"
+    )
+    let fasih = TtsVoice(
+      identifier: RemoteTtsPlayer.fasihPrefix + "fusha",
+      name: "Fasih-TTS (your computer)",
+      language: "ar-SA"
+    )
+    let voices = (google + [audar, fasih, silma] + AVSpeechSynthesisVoice.speechVoices()
       .map { voice in
         TtsVoice(
           identifier: voice.identifier,

@@ -17,8 +17,22 @@ export const REMOTE_VOICES = [
   {
     prefix: 'silma:',
     storageKey: 'SILMA_TTS_URL',
-    label: 'Computer address',
+    label: 'SILMA computer address',
     placeholder: 'http://192.168.1.5:8765/...',
+    secret: false,
+  },
+  {
+    prefix: 'audar:',
+    storageKey: 'AUDAR_TTS_URL',
+    label: 'Audar-TTS computer address',
+    placeholder: 'http://192.168.68.106:5050/tts',
+    secret: false,
+  },
+  {
+    prefix: 'fasih:',
+    storageKey: 'FASIH_TTS_URL',
+    label: 'Fasih-TTS computer address',
+    placeholder: 'http://192.168.68.106:5051/tts',
     secret: false,
   },
 ];

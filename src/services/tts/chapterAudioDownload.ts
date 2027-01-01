@@ -157,7 +157,7 @@ export const downloadChapterAudio = async ({
   const secretOrUrl = MMKVStorage.getString(remote.storageKey)?.trim();
   if (!secretOrUrl) {
     throw new Error(
-      remote.prefix === 'silma:'
+      remote.prefix !== 'google:'
         ? 'أضف عنوان الكمبيوتر (http://...) في إعدادات TTS أولاً.'
         : 'أضف مفتاح Google API Key في إعدادات TTS أولاً.',
     );
@@ -168,10 +168,10 @@ export const downloadChapterAudio = async ({
     throw new Error('لم يتم العثور على نص قابل للقراءة في هذا الفصل.');
   }
 
-  const isSilma = remote.prefix === 'silma:';
+  const isLocalServer = remote.prefix !== 'google:';
   const chunks = chunkParagraphs(
     paragraphs,
-    isSilma ? REMOTE_CHUNK_SIZE : GOOGLE_CHUNK_SIZE,
+    isLocalServer ? REMOTE_CHUNK_SIZE : GOOGLE_CHUNK_SIZE,
   );
   const audioParts: Uint8Array[] = [];
 
@@ -179,7 +179,7 @@ export const downloadChapterAudio = async ({
     onProgress?.({ done: i, total: chunks.length });
     const part = chunks[i];
 
-    if (isSilma) {
+    if (isLocalServer) {
       const res = await fetch(secretOrUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -221,8 +221,8 @@ export const downloadChapterAudio = async ({
 
   onProgress?.({ done: chunks.length, total: chunks.length });
 
-  const ext = isSilma ? 'wav' : 'mp3';
-  const merged = isSilma ? concatWavFiles(audioParts) : concatBytes(audioParts);
+  const ext = isLocalServer ? 'wav' : 'mp3';
+  const merged = isLocalServer ? concatWavFiles(audioParts) : concatBytes(audioParts);
 
   const dir = new Directory(Paths.document, AUDIO_FOLDER);
   if (!dir.exists) {

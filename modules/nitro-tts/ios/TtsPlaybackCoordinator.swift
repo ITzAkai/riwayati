@@ -280,7 +280,9 @@ final class TtsPlaybackCoordinator: NSObject, AVSpeechSynthesizerDelegate {
           // The rest of the chapter is read by the iPhone's own voice
           guard let self else { return }
           self.remoteFailed = true
-          let name = voice.hasPrefix(RemoteTtsPlayer.silmaPrefix) ? "SILMA" : "Google"
+          let name = RemoteTtsPlayer.isLocalServer(voice)
+            ? RemoteTtsPlayer.localLabel(voice)
+            : "Google"
           self.errorListeners.emit(name + " voice: " + message)
           if self.state == .playing {
             self.speakCurrent()
@@ -319,7 +321,7 @@ final class TtsPlaybackCoordinator: NSObject, AVSpeechSynthesizerDelegate {
     if (settings.engineName ?? "").isEmpty {
       remoteFailed = true
       errorListeners.emit(
-        identifier.hasPrefix(RemoteTtsPlayer.silmaPrefix)
+        RemoteTtsPlayer.isLocalServer(identifier)
           ? "Add your computer's address to use this voice."
           : "Add your Google API key to use this voice."
       )

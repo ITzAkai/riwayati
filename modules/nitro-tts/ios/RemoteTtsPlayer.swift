@@ -7,6 +7,8 @@ import Foundation
 final class RemoteTtsPlayer: NSObject, AVAudioPlayerDelegate {
   static let googlePrefix = "google:"
   static let silmaPrefix = "silma:"
+  static let audarPrefix = "audar:"
+  static let fasihPrefix = "fasih:"
 
   /// WaveNet is free up to 4 million characters a month; stop short of it
   private static let monthlyLimit = 3_900_000
@@ -15,8 +17,20 @@ final class RemoteTtsPlayer: NSObject, AVAudioPlayerDelegate {
   /// A home computer answers only when the whole piece is made, so keep it short
   private static let silmaChunkSize = 600
 
+  static func isLocalServer(_ identifier: String) -> Bool {
+    identifier.hasPrefix(silmaPrefix)
+      || identifier.hasPrefix(audarPrefix)
+      || identifier.hasPrefix(fasihPrefix)
+  }
+
+  static func localLabel(_ identifier: String) -> String {
+    if identifier.hasPrefix(audarPrefix) { return "Audar-TTS" }
+    if identifier.hasPrefix(fasihPrefix) { return "Fasih-TTS" }
+    return "SILMA"
+  }
+
   static func handles(_ identifier: String) -> Bool {
-    identifier.hasPrefix(googlePrefix) || identifier.hasPrefix(silmaPrefix)
+    identifier.hasPrefix(googlePrefix) || isLocalServer(identifier)
   }
 
   private var player: AVAudioPlayer?
@@ -48,7 +62,7 @@ final class RemoteTtsPlayer: NSObject, AVAudioPlayerDelegate {
     self.onError = onError
 
     // A computer makes long audio slowly, so it is kept further ahead
-    let ahead = Array(upcoming.prefix(voice.hasPrefix(Self.silmaPrefix) ? 3 : 1))
+    let ahead = Array(upcoming.prefix(Self.isLocalServer(voice) ? 3 : 1))
     // Only this paragraph and the ones ahead are kept, so replaying costs nothing
     let wanted = ([text] + ahead).map { voice + "\n" + $0 }
     cache = cache.filter { wanted.contains($0.key) }
@@ -152,7 +166,7 @@ final class RemoteTtsPlayer: NSObject, AVAudioPlayerDelegate {
       callbacks.forEach { $0(result) }
     }
 
-    let isSilma = voice.hasPrefix(Self.silmaPrefix)
+    let isSilma = Self.isLocalServer(voice)
     guard isSilma || Self.used() + text.unicodeScalars.count <= Self.monthlyLimit else {
       finish(.failure(Self.problem("This month's free Google characters are used up.")))
       return
@@ -172,8 +186,8 @@ final class RemoteTtsPlayer: NSObject, AVAudioPlayerDelegate {
       completion(.success(done))
       return
     }
-    // For SILMA the key is the whole private address of the computer
-    let isSilma = voice.hasPrefix(Self.silmaPrefix)
+    // For local computer servers (SILMA / Audar / Fasih) the key is the whole private address
+    let isSilma = Self.isLocalServer(voice)
     let address = isSilma ? key : "https://texttospeech.googleapis.com/v1/text:synthesize"
     guard let url = URL(string: address), url.scheme?.hasPrefix("http") == true else {
       completion(.failure(Self.problem("The computer address is not valid. It starts with http://")))
@@ -206,7 +220,7 @@ final class RemoteTtsPlayer: NSObject, AVAudioPlayerDelegate {
           let status = (response as? HTTPURLResponse)?.statusCode
           audio = status == 200 ? data : nil
           reason = status == nil
-            ? "Your computer did not answer. Check that SILMA is running and the phone is on the same Wi-Fi."
+            ? "Your computer did not answer. Check that \(Self.localLabel(voice)) is running and the phone is on the same Wi-Fi."
             : "Your computer refused the request. Check the address."
         } else {
           let json = data.flatMap { try? JSONSerialization.jsonObject(with: $0) } as? [String: Any]
