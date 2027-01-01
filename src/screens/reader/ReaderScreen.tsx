@@ -1,5 +1,11 @@
 import { useRef, useCallback, useState, useEffect } from 'react';
-import { useChapterGeneralSettings, useTheme } from '@hooks/persisted';
+import {
+  useChapterGeneralSettings,
+  useChapterReaderSettings,
+  useTheme,
+} from '@hooks/persisted';
+import { showToast } from '@utils/showToast';
+import { downloadChapterAudio } from '@services/tts/chapterAudioDownload';
 
 import ReaderAppbar from './components/ReaderAppbar';
 import ReaderFooter from './components/ReaderFooter';
@@ -40,6 +46,7 @@ export const ChapterContent = ({ navigation }: ChapterScreenProps) => {
   const {
     novel,
     chapter,
+    chapterText,
     onUserInteraction,
     loading,
     error,
@@ -51,6 +58,8 @@ export const ChapterContent = ({ navigation }: ChapterScreenProps) => {
   const hidden = useReaderChromeHidden();
   const readerSheetRef = useRef<BottomSheetRef>(null);
   const theme = useTheme();
+  const readerSettings = useChapterReaderSettings();
+  const [downloadingAudio, setDownloadingAudio] = useState(false);
   const {
     pageReader = false,
     keepScreenOn,
@@ -239,6 +248,40 @@ export const ChapterContent = ({ navigation }: ChapterScreenProps) => {
     void Share.share({ message: chapterUrl });
   }, [chapterUrl]);
 
+  const handleDownloadAudio = useCallback(() => {
+    if (downloadingAudio) return;
+    setDownloadingAudio(true);
+    showToast('جاري تجهيز المقطع الصوتي للفصل...');
+    void downloadChapterAudio({
+      chapterHtml: chapterText,
+      chapterName: chapter.name,
+      novelName: novel.name,
+      voiceIdentifier: readerSettings.tts?.voice?.identifier,
+      onProgress: ({ done, total }) => {
+        if (done > 0 && done < total && done % 2 === 0) {
+          showToast(`جاري تحويل الصوت (${done}/${total})...`);
+        }
+      },
+    })
+      .then(() => {
+        showToast('تم حفظ المقطع الصوتي للفصل');
+      })
+      .catch((err: unknown) => {
+        showToast(
+          err instanceof Error ? err.message : 'فشل تحميل المقطع الصوتي',
+        );
+      })
+      .finally(() => {
+        setDownloadingAudio(false);
+      });
+  }, [
+    chapter.name,
+    chapterText,
+    downloadingAudio,
+    novel.name,
+    readerSettings.tts?.voice?.identifier,
+  ]);
+
   if (error) {
     return (
       <ErrorScreenV2
@@ -304,6 +347,8 @@ export const ChapterContent = ({ navigation }: ChapterScreenProps) => {
             openInWebView={openChapterInWebView}
             openInBrowser={openChapterInBrowser}
             shareChapter={shareChapter}
+            downloadAudio={handleDownloadAudio}
+            downloadingAudio={downloadingAudio}
             onOpenChapters={handleToggleChapters}
             chaptersOpen={chaptersOpen}
           />

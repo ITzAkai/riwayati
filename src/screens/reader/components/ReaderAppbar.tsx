@@ -33,6 +33,8 @@ interface ReaderAppbarProps {
   openInWebView: () => void;
   openInBrowser: () => void;
   shareChapter: () => void;
+  downloadAudio: () => void;
+  downloadingAudio?: boolean;
   onOpenChapters: () => void;
   chaptersOpen: boolean;
 }
@@ -54,6 +56,8 @@ const ReaderAppbar = ({
   openInWebView,
   openInBrowser,
   shareChapter,
+  downloadAudio,
+  downloadingAudio = false,
   onOpenChapters,
   chaptersOpen,
 }: ReaderAppbarProps) => {
@@ -197,6 +201,16 @@ const ReaderAppbar = ({
             <Menu.Item
               title={bookmarked ? 'Remove bookmark' : 'Bookmark chapter'}
               onPress={() => runMenuAction(handleToggleBookmark)}
+            />
+            <Menu.Item
+              title={
+                downloadingAudio ? 'جاري تحميل الصوت...' : 'تحميل صوت الفصل (TTS)'
+              }
+              onPress={() => {
+                if (!downloadingAudio) {
+                  runMenuAction(downloadAudio);
+                }
+              }}
             />
             {!novel.isLocal ? (
               <>
